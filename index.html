@@ -6,8 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111013">
-<title>RemiX</title>
-<link rel="apple-touch-icon" sizes="180x180" href="remix-180.png"><link rel="icon" type="image/png" sizes="128x128" href="remix-tab.png">
+<title>remiX</title>
+<meta name="apple-mobile-web-app-title" content="remiX">
+<link rel="apple-touch-icon" sizes="180x180" href="remix-180.png?v=3"><link rel="icon" type="image/png" sizes="128x128" href="remix-tab.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -260,7 +261,7 @@ body:not(.playing) .eq i{animation-play-state:paused;height:40%}
 <body>
 <div class="top" id="top"><div class="in">
   <div class="head">
-    <h1>RemiX</h1>
+    <h1>remiX</h1>
     <button class="mq" id="mq" aria-label="Đến bài đang phát"><i id="mqf"></i><span id="mqt">Chưa phát</span></button>
     <span id="cur" hidden></span><span id="dur" hidden></span>
     <div class="ctl">
@@ -1785,7 +1786,7 @@ function play(f, i, at) {
   setNow(pathOf(t));                                 // đầy đủ: Thư mục/Tên tệp.mp3
   strip.querySelectorAll('.tab').forEach(el => el.classList.toggle('live', +el.dataset.id === f.id));
   mark();
-  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: t.title, artist: f.name, album: 'RemiX'});
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: t.title, artist: f.name, album: 'remiX'});
   mkUpdate();
 }
 
@@ -1798,7 +1799,7 @@ function step(dir) {
   play(pf, order[p]);
 }
 
-function resetBar() { setNow('');  $('cur').textContent = '0:00'; $('dur').textContent = '0:00'; document.title = 'RemiX'; }
+function resetBar() { setNow('');  $('cur').textContent = '0:00'; $('dur').textContent = '0:00'; document.title = 'remiX'; }
 
 /* ---------- Thêm thư mục / bài ---------- */
 function toTracks(files, topOnly) {
@@ -1916,10 +1917,10 @@ const aSess = navigator.audioSession;
 const interrupted = () => !!(aSess && aSess.state === 'interrupted');
 if (aSess && aSess.addEventListener) aSess.addEventListener('statechange', () => { if (interrupted() && want) yielded = true; });
 /* Luật nhường tiếng:
-   - RemiX đang hiện: bị dừng ngoài ý muốn → tự phát lại.
-   - RemiX đang ẩn (khoá máy / màn hình chính / app khác): hết bài vẫn tự sang bài,
+   - remiX đang hiện: bị dừng ngoài ý muốn → tự phát lại.
+   - remiX đang ẩn (khoá máy / màn hình chính / app khác): hết bài vẫn tự sang bài,
      nhưng bị dừng giữa chừng → NHƯỜNG hẳn, không tự giành lại.
-     Chỉ phát tiếp khi mở lại RemiX hoặc bấm ▶ ở màn hình khoá / Trung tâm điều khiển. */
+     Chỉ phát tiếp khi mở lại remiX hoặc bấm ▶ ở màn hình khoá / Trung tâm điều khiển. */
 au.addEventListener('pause', () => {
   if (!want || cur < 0 || yielded || !au.paused) return;
   if (Date.now() - switchAt < 2000 && !interrupted()) return;     // tín hiệu dừng do đổi bài, bỏ qua
@@ -1942,10 +1943,10 @@ setInterval(() => {
   } else still = 0;
   lastT = au.currentTime;
 }, 1500);
-// Mở lại RemiX / màn hình: nếu còn muốn phát mà đang dừng thì phát tiếp từ chỗ cũ
+// Mở lại remiX / màn hình: nếu còn muốn phát mà đang dừng thì phát tiếp từ chỗ cũ
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  yielded = false;                                                // quay lại RemiX: giành lại tiếng
+  yielded = false;                                                // quay lại remiX: giành lại tiếng
   if (want && au.paused && cur >= 0) au.play().catch(() => {});
 });
 
@@ -1954,7 +1955,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && vi
 renderTabs(); renderList();
 }
 </script>
-<button id="nutNha" type="button" style="display:none" aria-label="Về trang chủ" onclick="veNha()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+<button id="nutNha" type="button" style="display:none!important" aria-label="Về trang chủ" onclick="veNha()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
 <script>function veNha(){ if(window.top!==window){ try{ parent.postMessage({tcxNha:1},location.origin); return; }catch(e){} } location.href='/'; }   // 13/12 V136 · trong khung trang chủ → báo trang chủ ẩn khung; mở thẳng → chuyển trang
 </script>
 </body>
