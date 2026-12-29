@@ -1996,8 +1996,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && vi
 renderTabs(); renderList();
 }
 </script>
-<button id="nutNha" type="button" style="display:none!important" aria-label="Về trang chủ" onclick="veNha()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
-<script>function veNha(){ if(window.top!==window){ try{ parent.postMessage({tcxNha:1},location.origin); return; }catch(e){} } location.href='/'; }   // 13/12 V136 · trong khung trang chủ → báo trang chủ ẩn khung; mở thẳng → chuyển trang
+<button id="nutNha" type="button" aria-label="Về trang chủ" onclick="veNha()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+<script>function veNha(){ if(window.top!==window){ try{ parent.postMessage({tcxNha:1},location.origin); return; }catch(e){} } if(!/^\/(remix|video)\/?$/.test(location.pathname)){ document.getElementById('au').pause(); location.reload(); return; } location.href='/'; }   // 29/12 · link GitHub không có trang chủ: tắt nhạc, về màn hình đầu
+    // 13/12 V136 · trong khung trang chủ → báo trang chủ ẩn khung; mở thẳng → chuyển trang
 </script>
 </body>
 </html>
