@@ -256,6 +256,25 @@ body:not(.playing) .eq i{animation-play-state:paused;height:40%}
 .cfm .mkt input:focus{outline:none;border-color:var(--neon)}
 .cfm .mkt small{display:block;font-size:11px;color:var(--mute);margin-top:4px}
 #nutNha{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;border-radius:50%;background:#1b1a1f;border:1.5px solid #30d158;color:#30d158;display:grid;place-items:center;padding:0;box-shadow:0 0 8px #30d15866,0 4px 14px #000a;cursor:pointer}#nutNha svg{width:22px;height:22px}#nutNha:active{transform:scale(.92)}html.land #nutNha{display:none}   /* 13/12 V134 */
+
+/* ---------- Bảng chọn nguồn (29/12): mở ngay dưới nút 📁, đẩy phần dưới xuống ---------- */
+.mn{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .28s ease,opacity .2s,visibility 0s .28s}
+.mn.mo{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .28s ease,opacity .2s}
+.mn .mi{overflow:hidden;min-height:0}
+.mn .ch{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.mn .ch:first-child{margin-top:8px}.mn .ch:last-child{border-bottom:0}
+.mn .ch:active{background:#22c55e1f}
+.mn .ic{flex:none;width:48px;height:48px;border-radius:14px;background:var(--red);display:grid;place-items:center}
+.mn .ic svg{width:29px;height:29px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mn .ic .d{fill:#fff;stroke-width:1}
+.mn .tx{flex:1;min-width:0}
+.mn .tx b{display:block;font-size:17px;line-height:1.25}
+.mn .tx small{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}
+.mn .mt{flex:none;width:17px;height:17px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round}
+.t .thm{font-style:normal;font-weight:500;font-size:12px;color:var(--mute);margin-left:8px}   /* tab Tất cả: tên thư mục sau tên bài */
+#addDir{transition:background .2s,color .2s}
+#addDir.mo{background:var(--ink);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){.mn,.mn.mo{transition:none}}
 </style>
 </head>
 <body>
@@ -268,9 +287,15 @@ body:not(.playing) .eq i{animation-play-state:paused;height:40%}
       <button class="add" id="mk" aria-label="Chuyển bài đang phát thành MP4" disabled>toMp4</button>
       <button class="add ic" id="next" aria-label="Bài sau"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
     </div>
-    <button class="add ic" id="addDir" aria-label="Chọn thư mục"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z"/></svg></button>
+    <button class="add ic" id="addDir" aria-label="Thêm nhạc" aria-expanded="false" aria-controls="mn"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z"/></svg></button>
     <input type="file" id="dir" webkitdirectory multiple hidden>
+    <input type="file" id="anh" accept="video/*" multiple hidden>
   </div>
+  <div class="mn" id="mn" inert><div class="mi">
+    <button class="ch" type="button" data-q="album"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.6" cy="9.4" r="1.7"/><path d="M4 17l4.8-4.4 3.4 3 3.6-3.8L21 16.5"/></svg></span><span class="tx"><b>Album ảnh iPhone</b><small>Lấy tiếng từ video trong ứng dụng Ảnh</small></span><svg class="mt" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="ch" type="button" data-q="dir"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a3 3 0 0 1 3-3h3.2l2.3 2.4H18a3 3 0 0 1 3 3V16a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M10.4 10.8l4 2.4-4 2.4z" class="d"/></svg></span><span class="tx"><b>Một thư mục</b><small>Nhạc và video nằm trong thư mục đó</small></span><svg class="mt" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="ch" type="button" data-q="all"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5V8M20 16v1.5a2.5 2.5 0 0 1-2.5 2.5H16M8 20H6.5A2.5 2.5 0 0 1 4 17.5V16"/><path d="M10.2 15V9l4.8-1v5.8"/><circle cx="8.9" cy="15" r="1.4" class="d"/><circle cx="13.7" cy="13.8" r="1.4" class="d"/></svg></span><span class="tx"><b>Quét toàn bộ</b><small>Mọi nhạc và video, cả thư mục con</small></span><svg class="mt" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div></div>
 </div>
 <nav class="tabs" id="tabs" aria-label="Thư mục"><div class="in">
   <div class="strip" id="strip" role="tablist"></div>
@@ -280,13 +305,13 @@ body:not(.playing) .eq i{animation-play-state:paused;height:40%}
 
 <main>
   <div class="empty" id="empty">
-    Mỗi thư mục là một tab ngay dưới thanh điều khiển:
+    Bấm <b>📁</b> rồi chọn nơi lấy nhạc:
     <ol>
-      <li>Bấm <b>Thư mục</b>, ứng dụng Tệp mở ra.</li>
-      <li>Chạm vào thư mục, ví dụ <b>Remix</b>, rồi bấm <b>Mở</b>.</li>
-      <li>Thư mục thành một tab mới. Chạm tab để xem, chạm bài để phát. Chạm vào tên tab đang mở để đổi tên.</li>
+      <li><b>Album ảnh iPhone</b>: đánh dấu các video muốn nghe trong ứng dụng Ảnh.</li>
+      <li><b>Một thư mục</b>: lấy nhạc và video nằm ngay trong thư mục đó.</li>
+      <li><b>Quét toàn bộ</b>: chọn một thư mục lớn, lấy hết nhạc và video trong mọi thư mục con.</li>
     </ol>
-    Chỉ lấy bài nằm ngay trong thư mục, không lấy thư mục con. Mở bằng <b>Safari</b> để tắt màn hình vẫn nghe.
+    Mỗi lựa chọn thành một tab. Video cũng chỉ phát tiếng. Mở bằng <b>Safari</b> để tắt màn hình vẫn nghe.
   </div>
   <div class="chips" id="chips" hidden></div>
   <ul class="list" id="list"></ul>
@@ -302,7 +327,7 @@ body:not(.playing) .eq i{animation-play-state:paused;height:40%}
 const $ = id => document.getElementById(id);
 const au = $('au'), list = $('list'), strip = $('strip');
 const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
-const MEDIA = /\.(mp3|mp4|m4a|aac|wav|flac|ogg)$/i;
+const MEDIA = /\.(mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|aif|aiff|aifc|caf|amr|mp4|m4v|mov|webm|mkv|3gp)$/i;   // nhận cả nhạc lẫn video, chỉ phát tiếng
 
 // Dữ liệu: mỗi thư mục = 1 tab {id, name, tracks:[{name,title,ext,file}], scroll}
 let folders = [], seq = 0;
@@ -489,6 +514,7 @@ const scHref = (sc, msg) => 'shortcuts://run-shortcut?name=' + encodeURIComponen
 // Chạm ô MP3/MP4: chép đường dẫn và mở phím tắt MoTep (mở đúng tệp trong ứng dụng Tệp)
 const OPEN_SC = 'MoTep';
 function sendOpen(t) {
+  if (t.album) return toast('Video này nằm trong ứng dụng Ảnh');
   const msg = pathOf(t), own = window.top === window.self;
   const go = () => { if (own) { try { window.location.href = scHref(OPEN_SC, msg); } catch (e) {} } };
   try { navigator.clipboard.writeText(msg).then(go, () => { copyOld(msg); go(); }); } catch (err) { copyOld(msg); go(); }
@@ -514,6 +540,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', () => setTimeout(finishDelete, 300));
 function sendDelete(t) {
+  if (t.album) { hideTrack(t); return toast('Đã bỏ khỏi danh sách\nVideo vẫn còn trong ứng dụng Ảnh', null, null, null, 4000); }
   const msg = pathOf(t);
   const own = window.top === window.self;               // trong khung claude.ai thì không mở được phím tắt
   const go = () => {
@@ -726,7 +753,7 @@ function renderList() {
   renderChips();
   if (view === FAV && !FAV.tracks.length) { list.innerHTML = `<li class="none">Chưa có bài nào trong nhãn này. Chạm ☆ cạnh tên bài để gắn nhãn.</li>`; return; }
   const on = view === pf ? cur : -1;
-  list.innerHTML = view.tracks.map((t, i) => `<li data-i="${i}" class="${i === on ? 'on' : ''}"><span class="tm"></span><span class="pi" aria-hidden="true"><i></i><i></i><i></i></span><span class="tw"><span class="n">${i + 1}</span><span class="t">${esc(t.title)}</span><span class="nt">${esc(notes[key(t)] || '')}</span></span><button class="st${tagsOf(t).length ? ' on' : ''}" data-s="${i}" aria-label="Gắn nhãn yêu thích">${starsHTML(t)}</button><button class="k" data-o="${i}" aria-label="Mở tệp trong ứng dụng Tệp">${esc(t.ext)}</button><button class="del" data-d="${i}" aria-label="Xoá bài">${TRASH}</button><button class="ed${notes[key(t)] ? ' on' : ''}" data-e="${i}" aria-label="Ghi gợi nhớ lời">${PEN}</button></li>`).join('');
+  list.innerHTML = view.tracks.map((t, i) => `<li data-i="${i}" class="${i === on ? 'on' : ''}"><span class="tm"></span><span class="pi" aria-hidden="true"><i></i><i></i><i></i></span><span class="tw"><span class="n">${i + 1}</span><span class="t">${esc(t.title)}${view.kieu === 'all' ? '<i class="thm">' + esc(t.dir.split('/').pop()) + '</i>' : ''}</span><span class="nt">${esc(notes[key(t)] || '')}</span></span><button class="st${tagsOf(t).length ? ' on' : ''}" data-s="${i}" aria-label="Gắn nhãn yêu thích">${starsHTML(t)}</button><button class="k" data-o="${i}" aria-label="Mở tệp trong ứng dụng Tệp">${esc(t.ext)}</button><button class="del" data-d="${i}" aria-label="Xoá bài">${TRASH}</button><button class="ed${notes[key(t)] ? ' on' : ''}" data-e="${i}" aria-label="Ghi gợi nhớ lời">${PEN}</button></li>`).join('');
   requestAnimationFrame(() => { noteRun(); drawTime(); });
 }
 
@@ -803,7 +830,7 @@ $('mq').onclick = () => {
 
 /* ---------- 🎬 Bài đang phát → MP4 (nền đen + vạch mốc) → 📷 Lưu vào Ảnh ---------- */
 const AUDIO_EXT = /^(MP3|M4A|AAC|WAV|FLAC|OGG|AIF|AIFF|MP4|M4V|MOV)$/;
-const VIDEO_EXT = /^(MP4|M4V|MOV)$/;
+const VIDEO_EXT = /^(MP4|M4V|MOV|WEBM|MKV|3GP)$/;
 const mp4Name = t => t.title + (VIDEO_EXT.test(t.ext) ? ' (đen)' : '') + '.mp4';   // nguồn là video: thêm (đen) để khỏi nhầm
 const mp4s = new Map();                 // key bài → {blob, out, info} (video chưa lưu)
 // ov: hình trên nền 0 = không · 1 Vạch mốc · 2 Cột sóng · 3 Vòng tròn · 4 Dây sóng
@@ -1808,7 +1835,7 @@ function toTracks(files, topOnly) {
     if (f.name.startsWith('.') || !MEDIA.test(f.name)) continue;
     if (topOnly && f.webkitRelativePath && f.webkitRelativePath.split('/').length > 2) continue;
     const dot = f.name.lastIndexOf('.');
-    out.push({name: f.name, title: f.name.slice(0, dot), ext: f.name.slice(dot + 1).toUpperCase(), dir: (f.webkitRelativePath || '').split('/').slice(-2, -1)[0] || '', file: f});
+    out.push({name: f.name, title: f.name.slice(0, dot), ext: f.name.slice(dot + 1).toUpperCase(), dir: (f.webkitRelativePath || '').split('/').slice(0, -1).join('/'), file: f});
   }
   return out;
 }
@@ -1823,22 +1850,24 @@ function merge(f, items) {
   return n;
 }
 
-function addFolder(files) {
-  const items = toTracks(files, true);
-  const real = (files[0] && files[0].webkitRelativePath.split('/')[0]) || 'Thư mục';
-  if (!items.length) return toast('Không thấy bài nào ngay trong “' + real + '”');
+function addFolder(files, kieu) {
+  const items = toTracks(files, kieu !== 'all');
+  const goc = (files[0] && files[0].webkitRelativePath.split('/')[0]) || 'Thư mục';
+  const real = kieu === 'album' ? ALBUM : kieu === 'all' ? TATCA : goc, chung = kieu === 'album' || kieu === 'all';   // hai tab này gom mọi lần chọn
+  if (kieu === 'album') items.forEach(t => { t.album = true; });
+  if (!items.length) return toast(kieu === 'album' ? 'Không có bài nào phát được' : 'Không thấy bài nào ' + (kieu === 'all' ? '' : 'ngay ') + 'trong “' + goc + '”');
   items.sort((a, b) => coll.compare(a.name, b.name));
   // Cùng tên thật và có chung bài = cùng thư mục (nhiều app đều tên "Documents")
   const sig = new Set(items.map(t => t.name + t.file.size));
-  let f = folders.find(x => x.real === real && x.tracks.some(t => sig.has(t.name + t.file.size)));
+  let f = folders.find(x => chung ? x.kieu === kieu : !x.kieu && x.real === real && x.tracks.some(t => sig.has(t.name + t.file.size)));
   const isNew = !f;
   if (isNew) {
-    const key = real + '|' + items[0].name;
+    const key = chung ? '*' + kieu : real + '|' + items[0].name;
     let sv = {}, old = {};
     try { sv = JSON.parse(localStorage.getItem('rx_sort3') || '{}'); old = JSON.parse(localStorage.getItem('rx_sort2') || '{}'); } catch (e) {}
     // Mặc định Mới → cũ; tab đã chỉnh A-Z/Z-A ở bản trước thì giữ kiểu cũ
     const mode = SORT_LABEL[sv[key]] ? sv[key] : key in old ? (old[key] ? 'za' : 'az') : 'new';
-    f = {id: ++seq, real, key, name: aliases[key] || real, mode, tracks: [], scroll: 0};
+    f = {id: ++seq, kieu: chung ? kieu : '', real, key, name: aliases[key] || real, mode, tracks: [], scroll: 0};
     folders.push(f);
   }
   const name = f.name;
@@ -1849,9 +1878,21 @@ function addFolder(files) {
   if (!pf) { pf = f; buildOrder(); renderTabs(); play(pf, order[0]); }
 }
 
-function pickDir() { if (!('webkitdirectory' in $('dir'))) return toast('Cần iOS 18.4 trở lên để chọn thư mục'); $('dir').click(); }
-$('addDir').onclick = pickDir;
-$('dir').onchange = e => { if (e.target.files.length) addFolder(e.target.files); e.target.value = ''; };
+/* ---------- Bảng chọn nguồn: Album ảnh · Một thư mục · Quét toàn bộ (29/12) ---------- */
+const ALBUM = 'Album ảnh', TATCA = 'Tất cả';
+let quet = 'dir';
+const moBang = on => { $('mn').classList.toggle('mo', on); $('mn').inert = !on; $('addDir').classList.toggle('mo', on); $('addDir').setAttribute('aria-expanded', on); };
+$('addDir').onclick = () => moBang(!$('mn').classList.contains('mo'));
+document.addEventListener('click', e => { if ($('mn').classList.contains('mo') && !e.target.closest('#mn,#addDir')) moBang(false); });
+$('mn').onclick = e => {
+  const b = e.target.closest('[data-q]');
+  if (!b) return;
+  moBang(false); quet = b.dataset.q;
+  if (quet === 'album') return $('anh').click();
+  if (!('webkitdirectory' in $('dir'))) return toast('Cần iOS 18.4 trở lên để chọn thư mục');
+  $('dir').click();
+};
+$('dir').onchange = $('anh').onchange = e => { const fs = [...e.target.files], k = e.target.id === 'anh' ? 'album' : quet; e.target.value = ''; if (fs.length) addFolder(fs, k); };
 
 /* ---------- Điều khiển ---------- */
 // Phát / dừng: chạm vào hàng đang phát
