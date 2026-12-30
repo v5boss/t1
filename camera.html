@@ -243,11 +243,25 @@ for(const n of ['touchend','touchcancel'])$('view').addEventListener(n,e=>{if(e.
 document.addEventListener('gesturestart',e=>e.preventDefault());
 $('zoom').onclick=()=>setZoom(1);
 
+// Cỡ hình: bắt đầu từ 4K, máy chạy giật (dưới 18 hình/giây) thì hạ một nấc và nhớ luôn
+const CO=[3840,2560,1920];let co=0;try{co=Math.min(2,+localStorage.getItem('camco')||0)}catch(e){}
+let doMuot=0,cham=0;
+function doGiat(){
+  const n=++doMuot;if(!video.requestVideoFrameCallback)return;
+  setTimeout(()=>{if(n!==doMuot||!stream)return;let k=0;const t0=performance.now();
+    const f=()=>{k++;if(performance.now()-t0<2000&&n===doMuot)video.requestVideoFrameCallback(f)};video.requestVideoFrameCallback(f);
+    setTimeout(()=>{if(n!==doMuot||!stream||document.hidden||k/2>=18||co>=2||$('review').classList.contains('on')){cham=0;return}
+      if(++cham<3){doGiat();return}cham=0; // giật 3 lần liền mới hạ
+      co++;try{localStorage.setItem('camco',co)}catch(e){}
+      // đổi cỡ ngay trên camera đang mở, không xin quyền lại
+      stream.getVideoTracks()[0].applyConstraints({width:{ideal:CO[co]},height:{ideal:CO[co]*9/16},frameRate:{ideal:30}}).then(doGiat,()=>{})},2100)},1200);
+}
 async function startCam(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:3840},height:{ideal:2160}}});
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:CO[co]},height:{ideal:CO[co]*9/16},frameRate:{ideal:30}}});
   video.srcObject=stream;video.classList.toggle('mirror',facing==='user');
   await video.play().catch(()=>{});
+  doGiat();
 }
 
 const TRONG_KHUNG=window.top!==window,CO_NHA=TRONG_KHUNG||location.pathname==='/camera',veNha=()=>{if(TRONG_KHUNG)parent.postMessage({tcxNha:1},location.origin);else location.href='/'};
@@ -294,7 +308,7 @@ async function geocode(){
 }
 
 async function capture(){
-  if(!video.videoWidth||$('review').classList.contains('on'))return;
+  if(!video.videoWidth||video.readyState<2||$('review').classList.contains('on'))return;
   const now=new Date();
   const r=stage.getBoundingClientRect(),a=r.width/r.height;
   const vw=video.videoWidth,vh=video.videoHeight;
@@ -404,6 +418,8 @@ addEventListener('message',async e=>{
   if(e.data.tcxHien&&!stream&&!$('start').classList.contains('on')){try{await startCam()}catch(x){}}
 });
 loadLogo();loadPic();
+// Đã cho phép camera từ trước thì mở trang là bật luôn, khỏi bấm (trong khung trang chủ thì chờ bấm)
+if(!TRONG_KHUNG&&navigator.permissions)navigator.permissions.query({name:'camera'}).then(q=>{if(q.state==='granted'&&!stream)$('btnStart').click()},()=>{});
 }
 </script>
 </body>

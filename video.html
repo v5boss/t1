@@ -286,6 +286,35 @@ html.land.peek .top,html.land.peek main{left:calc(var(--LW) - 380px)}
 @media (orientation:landscape) and (max-height:600px){html:not(.thoat):not(.land) .mn{position:fixed;left:0;top:calc(46px + var(--sat,0px));width:var(--lw,60%);z-index:8;padding:0 12px 0 calc(8px + var(--sal,0px));background:#111613}html:not(.thoat):not(.land) .mn.mo{box-shadow:0 -6px 0 #111613}}
 html.land .mn.mo{box-shadow:0 -6px 0 #111613}
 html.land .mn{position:fixed;left:0;top:calc(46px + var(--sat,0px));width:var(--lw,60%);z-index:8;padding:0 12px 0 calc(8px + var(--sal,0px));background:#111613}
+@media (orientation:landscape) and (max-height:600px){html:not(.thoat):not(.land) .th,html:not(.thoat):not(.land) #nutThoat{display:none}html:not(.thoat):not(.land) .toast{bottom:14px!important}}
+.dmenu button.hoi{color:#ff6b60}
+/* Hàng trên: âm lượng + chạy ngầm. Hàng dưới: độ sáng + thoát hẳn */
+.th{position:fixed;left:16px;right:76px;z-index:8;height:48px;display:flex;align-items:center;gap:10px;padding:0 16px 0 14px;border-radius:24px;background:var(--panel);border:1.5px solid #22c55e;box-shadow:0 0 8px #22c55e66,0 4px 14px #000a;color:#22c55e}
+.th svg{flex:none;width:22px;height:22px}
+.th input{flex:1;min-width:0;height:46px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none;outline-offset:-6px}
+.th input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#22c55e var(--p,0%),#ffffff2e var(--p,0%))}
+.th input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#22c55e;border:0}
+#am,body #nutNha{bottom:calc(74px + env(safe-area-inset-bottom))}
+#sg,#nutThoat{bottom:calc(16px + env(safe-area-inset-bottom))}
+#nutThoat{position:fixed;right:16px;z-index:8;width:48px;height:48px;border-radius:50%;background:var(--panel);border:1.5px solid #ff453a;color:#ff453a;display:grid;place-items:center;padding:0;box-shadow:0 0 8px #ff453a66,0 4px 14px #000a;cursor:pointer}
+#nutThoat svg{width:22px;height:22px}
+#nutThoat:active{transform:scale(.92)}
+html:not(.land) .toast{bottom:calc(134px + env(safe-area-inset-bottom))}
+/* Máy nằm ngang: dồn thành một hàng cho đỡ che danh sách */
+@media (orientation:landscape) and (max-height:600px){
+#am{right:calc(50% + 66px)}
+body #nutNha{right:calc(50% + 6px)}
+#am,body #nutNha{bottom:calc(16px + env(safe-area-inset-bottom))}
+#sg{left:calc(50% + 6px)}
+html:not(.land) .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+html.land .th,html.pip .th,html.land #nutThoat,html.pip #nutThoat{display:none}
+/* iPhone không cho trang web chỉnh âm lượng: bỏ thanh loa, dồn thành một hàng */
+html.ip #am{display:none!important}
+html.ip #sg{left:16px;right:134px}
+html.ip body #nutNha{right:74px;bottom:calc(16px + env(safe-area-inset-bottom))}
+html.ip:not(.land) .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+#toi{position:fixed;inset:0;z-index:99999;background:#000;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -555,7 +584,7 @@ const menu = document.createElement('div');
 menu.className = 'dmenu'; menu.hidden = true; menu.setAttribute('role', 'menu');
 menu.innerHTML = ACTIONS.map((a, i) => `<button role="menuitem" data-a="${i}"><svg viewBox="0 0 24 24"><path d="${a.icon}"/></svg><span>${a.label}</span></button>`).join('');
 $('app').appendChild(menu);
-function closeMenu() { menu.hidden = true; menuT = null; }
+function closeMenu() { menu.hidden = true; menuT = null; const h = menu.querySelector('.hoi'); if (h) { h.classList.remove('hoi'); h.querySelector('span').textContent = ACTIONS[+h.dataset.a].label; } }
 list.addEventListener('click', e => {
   const b = e.target.closest('[data-d]');
   if (!b) return;
@@ -574,6 +603,7 @@ menu.onclick = e => {
   const it = e.target.closest('[data-a]');
   if (!it || !menuT) return;
   const t = menuT, a = ACTIONS[+it.dataset.a];
+  if (a.sc === 'XoaNhac' && !t.album && !it.classList.contains('hoi')) { it.classList.add('hoi'); it.querySelector('span').textContent = 'Bấm lần nữa để xoá'; return; }
   closeMenu();
   sendDelete(t, a.sc, a.note);
 };
@@ -935,6 +965,14 @@ function addFolder(files, kieu) {
     f = {id: ++seq, kieu: chung ? kieu : '', real, key, name: aliases[key] || real, desc: !!sv[key], tracks: [], scroll: 0};
     folders.push(f);
   }
+  // Chọn riêng một thư mục hay Album ảnh thì cất tab Tất cả; muốn lại thì bấm Quét toàn bộ
+  if (kieu !== 'all') {
+    const i = folders.findIndex(x => x.kieu === 'all');
+    if (i >= 0) {
+      const x = folders.splice(i, 1)[0];
+      if (x === pf) { want = false; au.pause(); au.removeAttribute('src'); au.load(); pf = null; cur = -1; resetBar(); }
+    }
+  }
   const name = f.name;
   const n = merge(f, items);
   refreshFav();
@@ -1224,12 +1262,51 @@ au.addEventListener('loadedmetadata', () => {
 });
 au.addEventListener('ended', () => { const t = curTrack(); if (t) { delete vpos[key(t)]; try { localStorage.setItem('vx_pos', JSON.stringify(vpos)); } catch (e) {} } });
 
+window._ngam = async () => {
+  if (!want || cur < 0) return toast('Chưa phát video nào');
+  const ok = () => toast('Video vẫn chạy trong khung nhỏ\nCứ mở app khác', null, null, null, 4000), hong = () => toast('Không bật được khung nhỏ để chạy ngầm');
+  try {
+    if (document.pictureInPictureElement) return ok();
+    if (au.requestPictureInPicture) { await au.requestPictureInPicture(); return ok(); }
+    if (au.webkitSetPresentationMode) { au.webkitSetPresentationMode('picture-in-picture'); return ok(); }
+  } catch (e) {}
+  hong();
+};
+
 renderTabs(); renderList();
 }
 </script>
-<button id="nutNha" type="button" aria-label="Về trang chủ" onclick="veNha()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
-<script>function veNha(){ if(window.top!==window){ try{ parent.postMessage({tcxNha:1},location.origin); return; }catch(e){} } if(!/^\/(remix|video)\/?$/.test(location.pathname)){ document.getElementById('au').pause(); location.reload(); return; } location.href='/'; }   // 29/12 · link GitHub không có trang chủ: tắt nhạc, về màn hình đầu
-    // 13/12 V136 · trong khung trang chủ → báo trang chủ ẩn khung; mở thẳng → chuyển trang
+<label id="am" class="th"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.3a8 8 0 0 1 0 11.4"/></svg><input id="amt" type="range" min="0" max="1" step="any" value="0" aria-label="Âm lượng"></label>
+<label id="sg" class="th"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><input id="sgt" type="range" min="0" max="1" step="any" value="0.5" aria-label="Độ sáng"></label>
+<div id="toi" aria-hidden="true"></div>
+<button id="nutThoat" type="button" aria-label="Thoát hẳn" onclick="thoatHan()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+<script>{
+  const o = document.getElementById('amt'), g = document.getElementById('sgt'), au = document.getElementById('au');
+  const doc = (k, m) => { try { const v = parseFloat(localStorage.getItem(k)); return v >= 0 && v <= 1 ? v : m; } catch (e) { return m; } };
+  const ghi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const ve = x => x.style.setProperty('--p', 'calc(10px + (100% - 20px) * ' + x.value + ')');
+  const thu = document.createElement('audio'); thu.volume = 0.5;
+  if (thu.volume !== 0.5) document.documentElement.classList.add('ip');
+  o.oninput = () => { au.volume = +o.value; ve(o); ghi('vx_am', o.value); };
+  // Trang web không chỉnh được đèn màn hình: phủ lớp tối lên trang, tối nhất vẫn còn thấy nút
+  const toi = () => { document.getElementById('toi').style.opacity = (1 - g.value) * 0.85; ve(g); };
+  g.oninput = () => { toi(); ghi('vx_sg', g.value); };
+  o.value = doc('vx_am', 1); au.volume = +o.value; ve(o); g.value = doc('vx_sg', 1); toi();
+}
+// Đỏ: tắt hẳn, bỏ hết danh sách. Trong khung trang chủ thì về luôn trang chủ
+function thoatHan() {
+  document.getElementById('au').pause();
+  if (window.top !== window) { try { parent.postMessage({tcxNha: 1}, location.origin); } catch (e) {} location.reload(); return; }
+  if (/^\/(remix|video)\/?$/.test(location.pathname)) location.href = '/'; else location.reload();
+}
+</script>
+<button id="nutNha" type="button" aria-label="Chạy ngầm" onclick="chayNgam()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></button>
+<script>
+// Xanh: chạy ngầm. Trong khung trang chủ: ẩn khung, vẫn phát
+function chayNgam() {
+  if (window.top !== window) { try { parent.postMessage({tcxNha: 1}, location.origin); return; } catch (e) {} }
+  _ngam();
+}
 </script>
 </body>
 </html>
