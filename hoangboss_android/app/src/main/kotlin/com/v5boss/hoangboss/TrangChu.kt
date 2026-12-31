@@ -41,7 +41,7 @@ fun TrangChu(luc: () -> Calendar = { Calendar.getInstance() }, mo: (App) -> Unit
             Image(painterResource(R.drawable.boss), "Hoàng Boss", Modifier.size(anh.dp).clip(CircleShape))
             Column(if (rong) Modifier.widthIn(max = 400.dp).weight(1f, false) else Modifier.weight(1f)) {
                 Chu("${p2(d[Calendar.HOUR_OF_DAY])}:${p2(d[Calendar.MINUTE])}", Color.White, gio, Modifier.offset(x = (-gio * .05f).dp), dam = 200, dong = gio, so = true, cach = (-.03).em, tran = TextOverflow.Visible)
-                Chu("${THU[d[Calendar.DAY_OF_WEEK] - 1]}, ${p2(d[Calendar.DAY_OF_MONTH])}/${p2(d[Calendar.MONTH] + 1)}/${d[Calendar.YEAR]}", mau("#B4B4B4"), ngay, Modifier.padding(top = if (rong) 10.dp else 6.dp).bam { d = luc() }, dam = 400, dong = ngay * 1.4f)
+                Chu("${THU[d[Calendar.DAY_OF_WEEK] - 1]}, ${p2(d[Calendar.DAY_OF_MONTH])}/${p2(d[Calendar.MONTH] + 1)}/${d[Calendar.YEAR]}", mau("#B4B4B4"), ngay, Modifier.padding(top = if (rong) 6.dp else 0.dp).bam { d = luc() }, dam = 400, dong = ngay * 1.4f)
                 Spacer(Modifier.height(hang.dp)); Box(Modifier.fillMaxWidth().height(1.dp).background(mau("#333333"))); Spacer(Modifier.height(if (rong) (H * .035f).coerceIn(14f, 28f).dp else 14.dp))
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(if (rong) 8.dp else (W * .02f).dp)) {
                     App.entries.forEach { a ->
