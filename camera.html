@@ -274,7 +274,9 @@ function exitApp(){
   geoWatch=null;clearInterval(tick);clearTimeout(geoTimer);setZoom(1);
   $('start').querySelector('p').textContent='Đã tắt camera và GPS. Vuốt từ mép dưới lên để về màn hình chính.';
   $('start').classList.add('on');$('review').classList.remove('on');
-  if(TRONG_KHUNG)veNha();else window.close();
+  if(TRONG_KHUNG)return veNha();
+  window.close();
+  if(CO_NHA)setTimeout(()=>location.replace('/'),300);
 }
 
 function startGeo(){
