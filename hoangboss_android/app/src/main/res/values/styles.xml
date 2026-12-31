@@ -1,0 +1,7 @@
+<resources>
+    <color name="den">#000000</color>
+    <style name="Boss" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/den</item>
+        <item name="android:colorAccent">#30D158</item>
+    </style>
+</resources>
