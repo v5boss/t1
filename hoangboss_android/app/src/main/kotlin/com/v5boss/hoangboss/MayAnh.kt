@@ -211,7 +211,7 @@ fun ManMayAnh(veNha: () -> Unit) {
         val ob = LifecycleEventObserver { _, e -> if (mo) { if (e == Lifecycle.Event.ON_STOP) dv.tat() else if (e == Lifecycle.Event.ON_START) dv.bat() } }; doi.lifecycle.addObserver(ob)
         onDispose { doi.lifecycle.removeObserver(ob); dv.tat(); runCatching { ProcessCameraProvider.getInstance(c).get().unbindAll() } }
     }
-    val xin = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (coQuyen(c, Manifest.permission.CAMERA)) { loi = ""; mo = true } else loi = "Không mở được camera: bạn chưa cho phép. Vào Cài đặt > Ứng dụng > Hoàng Boss > Quyền để bật lại." }
+    val xin = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { if (coQuyen(c, Manifest.permission.CAMERA)) { loi = ""; mo = true } else loi = "Không mở được camera: bạn chưa cho phép. Vào Cài đặt > Ứng dụng > Boss > Quyền để bật lại." }
     BackHandler { if (bang) bang = false else if (xem) xem = false else veNha() }
     fun datZoom(z: Float) { zoom = z.coerceIn(1f, 5f).let { if (it < 1.03f) 1f else it }; may?.let { m -> m.cameraControl.setZoomRatio(zoom.coerceIn(m.cameraInfo.zoomState.value?.minZoomRatio ?: 1f, m.cameraInfo.zoomState.value?.maxZoomRatio ?: 5f)) } }
 
