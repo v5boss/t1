@@ -67,6 +67,7 @@ class Tcx(val ctx: Context, mang: Mang = MangThat, val nen: CoroutineDispatcher 
     fun ve() { lan++ }
     fun dangBan() = sua != null || hop?.loai in listOf("infor", "tien", "lich", "gio", "hoi", "del", "nut16", "mkweb") || suaMau.isNotEmpty() || dangKeo
     var dangKeo = false
+    var toiHen by mutableStateOf("")                                // bấm vào thông báo hẹn: tới đúng khách đó
     fun tat() { hop = null }
     fun canBao(t: String) { bao = t; hgBao?.cancel(); hgBao = scope.launch { delay(4500); bao = "" } }
 

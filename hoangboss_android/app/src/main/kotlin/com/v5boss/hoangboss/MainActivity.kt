@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
     override fun startActivity(i: Intent, o: Bundle?) { roiDeChon = true; super.startActivity(i, o) }
     override fun onResume() { super.onResume(); roiDeChon = false }
     private var dang by mutableStateOf<App?>(null)
-    private fun mo(i: Intent?) { i?.getStringExtra("app")?.let { t -> App.entries.firstOrNull { it.name == t } }?.let { dang = it } }
+    private fun mo(i: Intent?) { i?.getStringExtra("app")?.let { t -> App.entries.firstOrNull { it.name == t } }?.let { dang = it }; i?.getStringExtra("hen")?.let { Tcx.lay(this).toiHen = it } }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); mo(i) }
 
     @Composable
