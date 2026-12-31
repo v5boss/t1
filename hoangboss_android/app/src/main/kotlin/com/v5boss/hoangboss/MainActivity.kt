@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         fun di(a: App?) { if (!che) { nen = a?.nen ?: Color.Black; toi = a; che = true } }
         LaunchedEffect(che) { if (che) { delay(230); dang = toi; WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = toi == App.TCX; isAppearanceLightNavigationBars = toi == App.TCX }; delay(40); che = false } }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            when (dang) { null -> TrangChu { di(it) }; App.CAMERAX -> ManMayAnh { di(null) }; App.REMIX -> ManPhat(Phat.NHAC) { di(null) }; App.VIDEX -> ManPhat(Phat.PHIM) { di(null) }; else -> BackHandler { di(null) } }
+            when (dang) { null -> TrangChu { di(it) }; App.CAMERAX -> ManMayAnh { di(null) }; App.REMIX -> ManPhat(Phat.NHAC) { di(null) }; App.VIDEX -> ManPhat(Phat.PHIM) { di(null) }; else -> ManTcx { di(null) } }
             if (mo > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = mo }.background(nen))
         }
     }

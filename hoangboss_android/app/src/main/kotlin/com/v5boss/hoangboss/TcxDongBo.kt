@@ -120,6 +120,11 @@ class KhoWeb(private val mang: Mang, private val nhoCfg: (String?) -> String?) {
     fun vao(nhap: String) { timCfg(); khoa = null; ve = ""; goiCu = layGoi(); mk = if (goiCu.isNotEmpty()) moGoi(goiCu, nhap) else nhap; dangNhap(); khoa = Ma.tu(mk, "v5boss-tcx-khach", 100000) }
     /** chưa có mạng: mở bằng gói nhớ trong máy, có mạng thì lượt đồng bộ sau tự đăng nhập */
     fun vaoTrongMay(goi: String, nhap: String) { hoc(nhoCfg(null) ?: throw LoiTcx("Chưa nối được mạng")); goiCu = goi; mk = if (goi.isNotEmpty()) moGoi(goi, nhap) else nhap; khoa = Ma.tu(mk, "v5boss-tcx-khach", 100000) }
+    /** cất vào máy (khoá bằng Android Keystore) để lần sau mở thẳng, khỏi gõ lại */
+    fun xuat(): JSONObject = JSONObject().put("mk", mk).put("goi", goiCu).put("k", Base64.encodeToString(khoa!!.encoded, Base64.NO_WRAP))
+    fun nhap(o: JSONObject) { hoc(nhoCfg(null) ?: throw LoiTcx("Chưa có")); mk = o.getString("mk"); goiCu = o.getString("goi"); khoa = SecretKeySpec(Base64.decode(o.getString("k"), Base64.DEFAULT), "AES") }
+    fun quen() { mk = ""; ve = ""; khoa = null; goiCu = "" }
+    fun goiDoi() = goiCu.isNotEmpty() && layGoi().let { it.isNotEmpty() && it != goiCu }
     fun taiHet(loc: String): List<JSONObject> { val ra = ArrayList<JSONObject>(); var i = 0; while (true) { val a = JSONArray(api("tcx_khach?select=id,du_lieu,v,nguon&$loc&order=id.asc&limit=1000&offset=$i")); for (j in 0 until a.length()) ra.add(a.getJSONObject(j)); if (a.length() < 1000) return ra; i += 1000 } }
     fun dua(ds: List<JSONObject>) = ds.chunked(200).forEach { l -> api("tcx_khach", "POST", JSONArray(l).toString()) }
     fun lap(): JSONObject = try { JSONObject(Ma.mo(JSONArray(api("tcx_web?id=eq.40&select=goi,v")).getJSONObject(0).getString("goi"), khoa!!)) } catch (e: IOException) { throw e } catch (e: LoiTcx) { throw e } catch (e: Exception) { JSONObject() }
