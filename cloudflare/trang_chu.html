@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hoàng Boss">
+<meta name="theme-color" content="#2E9E4F">
+<title>Hoàng Boss</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/boss-180.png">
+<link rel="icon" type="image/png" sizes="128x128" href="/boss-tab.png"><link rel="icon" type="image/png" sizes="512x512" href="/boss-512.png">
+<style>
+/* 02/01 · bản Cloudflare: cách xếp và chức năng theo hoangboss.com, tông xanh lá, icon vàng */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#17673A;color:#fff;font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif}
+body{background:linear-gradient(#2E9E4F,#17673A) fixed}
+/* một kiểu xếp cho mọi máy (Boss 31/12): ảnh trái, giờ + icon phải · điện thoại thu nhỏ theo bề ngang */
+main{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:min(40vw,76vh) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:4.6vw;row-gap:14px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+.anh{grid-row:1/-1;align-self:center;display:block;width:100%;height:auto;aspect-ratio:1;border-radius:50%}
+.gio{grid-row:2}
+#gio{font-size:min(17.5vw,40vh);font-weight:200;line-height:1;letter-spacing:-.03em;margin-left:-.05em;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(12px,3.4vw,18px);font-weight:400;color:rgba(255,255,255,.85);margin:6px 0 0;cursor:pointer}
+nav{grid-row:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw 2vw;padding-top:14px;border-top:1px solid rgba(255,255,255,.25)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;text-decoration:none;white-space:nowrap;font-size:clamp(9px,2.7vw,13px)}
+nav img{display:block;width:100%;max-width:68px;height:auto;border-radius:22.5%;transition:transform .12s}
+nav a:active img{transform:scale(.92)}
+nav a:focus-visible,h1:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(hover:hover){nav a:hover img{transform:translateY(-3px)}}
+@media(min-width:700px){
+ main{grid-template-columns:min(44vw,76vh,560px) minmax(0,400px);justify-content:center;column-gap:clamp(40px,7vw,110px);row-gap:clamp(16px,4vh,36px)}
+ #gio{font-size:clamp(72px,min(11vw,28vh),136px)}h1{margin-top:10px}
+ nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:clamp(14px,3.5vh,28px)}nav a{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){nav img{transition:none}main{animation:none!important}}
+/* mở app: lớp phủ cùng màu nền của app đó (data-nen) hiện dần rồi mới chuyển trang · về trang chủ thì hiện dần ra */
+main{animation:hien .3s ease-out}@keyframes hien{from{opacity:0}}
+#phu{position:fixed;inset:0;z-index:60;background:#F2F8F3;opacity:0;pointer-events:none;transition:opacity .22s ease-in-out}#phu.on{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<div id="phu"></div>
+<main>
+  <img class="anh" src="/boss-512.png" width="512" height="512" alt="Hoàng Boss">
+  <section class="gio">
+    <div id="gio">--:--</div>
+    <h1 id="ngay">Hôm nay</h1>
+  </section>
+  <nav aria-label="Ứng dụng">
+    <a class="the" target="_blank" rel="noopener" href="/chat60"><img src="/icon60-180.png" alt="">chat60</a>
+    <a class="the" data-nen="#111013" href="/remix"><img src="/remix-180.png" alt="">remiX</a>
+    <a class="the" data-nen="#0E1210" href="/video"><img src="/video-180.png" alt="">videX</a>
+    <a class="the" data-nen="#000000" href="/camera"><img src="/camera-180.png" alt="">cameraX</a>
+    <a class="the" href="/quantri"><img src="/khien-180.png" alt="">Quản trị</a>
+  </nav>
+</main>
+<script>
+(function(){
+  var T=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+  function ve(){ var d=new Date(), p=function(n){return String(n).padStart(2,"0");};
+    document.getElementById("ngay").textContent=T[d.getDay()]+", "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear();
+    document.getElementById("gio").textContent=p(d.getHours())+":"+p(d.getMinutes()); }   // V185 · đồng hồ lớn
+  ve(); setInterval(ve,5000);
+  // 16/12 V168 · bấm ngày tháng = tải lại trang
+  var ng=document.getElementById("ngay"); ng.style.cursor="pointer"; ng.title="Tải lại"; ng.addEventListener("click",function(){ moiNhat().then(function(){ location.reload(); }); });
+  // 02/01 · tự lấy bản mới: trang còn mở trong máy mà quay lại thì so với bản trên mạng, khác thì tải lại (cách nhau ít nhất 1 phút)
+  var banDau=null;
+  function moiNhat(){ return fetch(location.href.split("#")[0],{cache:"no-store"}).then(function(r){ return r.ok?r.text():null; }).catch(function(){ return null; }); }
+  function soBan(){ moiNhat().then(function(moi){ if(!moi) return; if(banDau===null){ banDau=moi; return; }
+    var l=+sessionStorage.getItem("nhaTai")||0; if(moi!==banDau&&Date.now()-l>6e4){ sessionStorage.setItem("nhaTai",Date.now()); location.reload(); } }); }
+  soBan(); document.addEventListener("visibilitychange",function(){ if(!document.hidden){ ve(); soBan(); } });
+  // 31/12 · bấm app nào thì phủ nền của app đó dần rồi mở ngay trong tab này, trang app bắt đầu đúng màu đó nên không chớp
+  var phu=document.getElementById("phu"), mauTc=document.querySelector('meta[name="theme-color"]');
+  document.querySelectorAll("a[data-nen]").forEach(function(a){ a.addEventListener("click",function(e){ if(e.metaKey||e.ctrlKey||e.shiftKey||e.button) return; e.preventDefault(); if(phu.className) return;
+    var m=a.dataset.nen; phu.style.background=m; phu.className="on"; mauTc.content=m; setTimeout(function(){ location.href=a.href; }, matchMedia("(prefers-reduced-motion:reduce)").matches?0:230); }); });
+  addEventListener("pageshow",function(e){ if(e.persisted){ phu.className=""; mauTc.content="#2E9E4F"; } });
+})();
+</script>
+</body>
+</html>
