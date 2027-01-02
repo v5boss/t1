@@ -21,17 +21,20 @@ import kotlin.math.*
 
 /* toMp4 của remiX: dựng video từ bài nhạc (vạch giờ, sóng, ảnh, chữ), y như bản web nhưng dùng bộ mã hoá của Android */
 
-data class CaiClip(val doc: Boolean = true, val ov: Int = 1, val dap: Boolean = false, val song: Boolean = false, val mau: String = "#30d158", val lat: String = "slide", val dai: Int = 30, val giay: Float = 5f, val mo: Boolean = false) {
+data class CaiClip(val doc: Boolean = true, val ov: Int = 1, val dap: Boolean = false, val song: Boolean = false, val mau: String = "#30d158", val lat: String = "slide", val dai: Int = 30, val giay: Float = 5f, val mo: Boolean = false, val lat1: String = "slide") {
+    /** kiểu chuyển đang dùng: từ 2 ảnh theo lat · 1 ảnh theo lat1 (có thêm Đứng yên), ảnh tự nối tiếp chính nó */
+    fun kieu(soAnh: Int): String { val k = if (soAnh == 1) lat1 else lat; return if (k == "none" && soAnh != 1 || k !in TEN_LAT) "slide" else k }
+    fun coChuyen(soAnh: Int) = soAnh >= 2 || soAnh == 1 && kieu(1) != "none"
     /** cần vẽ nhiều khung mỗi giây */
-    fun dong(soAnh: Int) = ov >= 2 || dap || song || mo || soAnh >= 2
+    fun dong(soAnh: Int) = ov >= 2 || dap || song || mo || coChuyen(soAnh)
     val khung get() = if (doc) 1080 to 1920 else 1920 to 1080
     val moiAnh get() = if (giay > 0) giay.coerceIn(.5f, 600f) else 5f
-    fun ghi() = JSONObject().put("doc", doc).put("ov", ov).put("dap", dap).put("song", song).put("mo", mo).put("mau", mau).put("lat", lat).put("dai", dai).put("giay", giay.toDouble()).toString()
-    companion object { fun doc(s: String?): CaiClip = runCatching { val j = JSONObject(s!!); CaiClip(j.optBoolean("doc", true), j.optInt("ov", 1), j.optBoolean("dap"), j.optBoolean("song"), j.optString("mau", "#30d158"), j.optString("lat", "slide"), j.optInt("dai", 30), j.optDouble("giay", 5.0).toFloat(), j.optBoolean("mo")) }.getOrDefault(CaiClip()) }
+    fun ghi() = JSONObject().put("doc", doc).put("ov", ov).put("dap", dap).put("song", song).put("mo", mo).put("lat1", lat1).put("mau", mau).put("lat", lat).put("dai", dai).put("giay", giay.toDouble()).toString()
+    companion object { fun doc(s: String?): CaiClip = runCatching { val j = JSONObject(s!!); CaiClip(j.optBoolean("doc", true), j.optInt("ov", 1), j.optBoolean("dap"), j.optBoolean("song"), j.optString("mau", "#30d158"), j.optString("lat", "slide"), j.optInt("dai", 30), j.optDouble("giay", 5.0).toFloat(), j.optBoolean("mo"), j.optString("lat1", "slide")) }.getOrDefault(CaiClip()) }
 }
 val MAU_CLIP = listOf("Trắng" to "#ffffff", "Đỏ" to "#ff3b30", "Cam" to "#ff9f0a", "Vàng" to "#ffd60a", "Xanh lá" to "#30d158", "Xanh ngọc" to "#40c8e0", "Xanh dương" to "#0a84ff", "Tím" to "#bf5af2")
 val TEN_OV = listOf("", "Clock", "Beat1", "Beat2", "Line")
-val TEN_LAT = mapOf("slide" to "Trượt", "fade" to "Mờ dần", "zoom" to "Phóng"); val LAT_SAU = mapOf("slide" to "fade", "fade" to "zoom", "zoom" to "slide")
+val TEN_LAT = mapOf("slide" to "Trượt", "fade" to "Mờ dần", "zoom" to "Phóng", "none" to "Đứng yên"); val LAT_SAU = mapOf("slide" to "fade", "fade" to "zoom", "zoom" to "slide"); val LAT1_SAU = mapOf("slide" to "fade", "fade" to "zoom", "zoom" to "none", "none" to "slide")
 
 /** Vị trí ảnh trong khung video: s = phóng, cx cy = tâm (điểm ảnh của khung) */
 data class DatAnh(val doc: Boolean, val s: Float, val cx: Float, val cy: Float)
@@ -107,10 +110,10 @@ class VeClip(val cai: CaiClip, val chu: String) {
     /** Vẽ một khung hình vào vùng rộng 1080 × 1920 (hoặc ngang) */
     fun ve(c: Canvas, sec: Int, tong: Double, nen: NenClip?, f: Nhip?) {
         val d = if (cai.dap && f != null) f.dap else 0f; val k = 1 + .05f * d; val n = nen?.n ?: 0; val t = f?.t ?: sec.toFloat(); c.drawColor(Color.BLACK)
-        if (n == 1) dat(c, nen!!.lay(0), 0f, k, 1f) else if (n > 1) { val g = cai.moiAnh; val tr = min(.5f, g / 2); val i = max(0, (t / g).toInt()); val moi = nen!!.lay(i % n); val lo = t - i * g
+        if (n == 1 && !cai.coChuyen(1)) dat(c, nen!!.lay(0), 0f, k, 1f) else if (n > 0) { val g = cai.moiAnh; val tr = min(.5f, g / 2); val i = max(0, (t / g).toInt()); val moi = nen!!.lay(i % n); val lo = t - i * g
             if (i == 0 || lo >= tr) dat(c, moi, 0f, k, 1f) else { val cu = nen.lay((i - 1) % n); val q = lo / tr; val e = q * q * (3 - 2 * q)
-                when (cai.lat) { "fade" -> { dat(c, cu, 0f, k, 1f); dat(c, moi, 0f, k, e) }; "zoom" -> { dat(c, cu, 0f, k, 1f); dat(c, moi, 0f, (.6f + .4f * e) * k, e) }; else -> { dat(c, cu, -W * e, k, 1f); dat(c, moi, W * (1 - e), k, 1f) } } } }
-        if (lopMo != null) { if (n > 0 && t < Mo.VAO) lopMo.mo(c, W, H, nen!!.lay(0), t); lopMo.khong(c, W, H, t, if (n > 1 && cai.moiAnh >= 3) t % cai.moiAnh else t) }
+                val kt = cai.kieu(n); if (kt == "fade" && n == 1) dat(c, moi, 0f, k, abs(2 * e - 1)) else if (kt == "zoom" && n == 1) dat(c, moi, 0f, (1 + .2f * sin(PI.toFloat() * q)) * k, 1f) else when (kt) { "fade" -> { dat(c, cu, 0f, k, 1f); dat(c, moi, 0f, k, e) }; "zoom" -> { dat(c, cu, 0f, k, 1f); dat(c, moi, 0f, (.6f + .4f * e) * k, e) }; else -> { dat(c, cu, -W * e, k, 1f); dat(c, moi, W * (1 - e), k, 1f) } } } }
+        if (lopMo != null) { if (n > 0 && t < Mo.VAO) lopMo.mo(c, W, H, nen!!.lay(0), t); lopMo.khong(c, W, H, t, if (cai.coChuyen(n) && cai.moiAnh >= 3) t % cai.moiAnh else t) }
         p.style = Paint.Style.FILL
         if (d > .04f) { p.color = -1; p.shader = RadialGradient(W / 2, H / 2, max(W, H) * .7f, a(mau, .28f * d), a(mau, .1f * d), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, W, H, p); p.shader = null }
         if (cai.song && f != null) { p.style = Paint.Style.STROKE; p.strokeWidth = max(2f, u * .005f); for (x in f.vong) { val q = x / VONG_SONG; p.color = a(mau, .6f * (1 - q) * (1 - q)); c.drawCircle(W / 2, H / 2, u * .1f + q * hypot(W, H) * .5f, p) }; p.style = Paint.Style.FILL }

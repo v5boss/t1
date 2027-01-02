@@ -22,5 +22,12 @@ class MoTest {
         for (t in listOf(0f, .6f, 1.2f, 1.8f, 5f)) luu("app_d_$t", ve(co, 1, t)); luu("app_n_0.3", ve(co.copy(doc = false), 1, .3f)); luu("app_h_6.5", ve(co, 2, 6.5f)); luu("app_k_2.0", ve(co, 0, 2f))
         assertTrue(khac(ve(co, 1, 0f), ve(co, 1, 5f)) > 10); assertEquals(0.0, khac(ve(co, 1, .6f), ve(co, 1, .6f)), 0.0)                  // nghiêng ở đầu, và chỉ phụ thuộc giây
         assertTrue(khac(ve(co, 1, 5f), ve(CaiClip(ov = 0), 1, 5f)) > 1)
-        assertFalse(CaiClip().mo); assertFalse(CaiClip.doc("{\"ov\":1}").mo); assertTrue(CaiClip.doc(co.ghi()).mo); assertTrue(co.dong(0)); assertFalse(CaiClip().dong(1)) }
+        assertFalse(CaiClip().mo); assertFalse(CaiClip.doc("{\"ov\":1}").mo); assertTrue(CaiClip.doc(co.ghi()).mo); assertTrue(co.dong(0)); assertFalse(CaiClip().dong(0)) }
+
+    @Test fun motAnh() { val c = CaiClip(ov = 0)
+        for (k in listOf("slide", "fade", "zoom")) for (t in listOf(5.15f, 5.3f)) luu("app_1${k}_$t", ve(c.copy(lat1 = k), 1, t))
+        val yen = c.copy(lat1 = "none"); assertFalse(yen.dong(1)); assertTrue(yen.dong(2)); assertEquals("slide", c.copy(lat = "none").kieu(2)); assertTrue(c.dong(1)); assertEquals("none", CaiClip.doc(yen.ghi()).kieu(1))
+        for (k in listOf("slide", "fade", "zoom")) { assertEquals(k, 0.0, khac(ve(c.copy(lat1 = k), 1, 3f), ve(yen, 1, 3f)), 0.0); assertTrue(k, khac(ve(c.copy(lat1 = k), 1, 5.2f), ve(yen, 1, 5.2f)) > 3) }
+        assertEquals(0.0, khac(ve(yen, 1, 5.2f), ve(yen, 1, 3f)), 0.0)
+        var k = "slide"; val L = ArrayList<String>(); repeat(4) { k = LAT1_SAU[k]!!; L.add(TEN_LAT[k]!!) }; assertEquals(listOf("Mờ dần", "Phóng", "Đứng yên", "Trượt"), L) }
 }
