@@ -215,25 +215,25 @@ body:not(.playing) .eq i{animation-play-state:paused;height:40%}
 .cfm h3.mkh{text-align:left;margin:12px 16px 6px}
 .cfm .box:has(.mks) .row button{height:44px}
 .cfm .mkc.tight{margin-bottom:4px}
-.cfm .mkc .mcol{display:flex;align-items:center;justify-content:center;gap:6px}
-.cfm .mkc .mcol i{width:12px;height:12px;border-radius:50%;flex:none}
+.cfm .mkc .txt{grid-column:span 2;min-width:0;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:#18171b;font:inherit;font-size:16px}
+.cfm .mkc .txt::placeholder{color:inherit;opacity:.75;font-size:12px;font-weight:700}
+.cfm .mkc .txt:focus,.cfm .hu input:focus{outline:none;border-color:var(--neon)}
+.cfm .hm{display:grid;grid-template-columns:1fr 1fr;gap:8px 5px}
+.cfm .hu{grid-column:1/-1;display:grid;grid-template-columns:1fr 46px;gap:5px}
+.cfm .hu input{min-width:0;height:30px;border:1px solid var(--line);border-radius:9px;background:#18171b;color:var(--ink);text-align:center;font:inherit;font-size:16px;padding:0}
+.cfm .hu .tik{white-space:nowrap}
+.cfm .hu :disabled{opacity:.35}
+.cfm .sh{grid-column:1/-1;margin-top:-4px;text-align:right;font-style:normal;font-size:11px;color:var(--neon)}.cfm .sh:empty{display:none}
 .cfm .sw{display:flex;justify-content:space-between;padding:3px 4px;margin-bottom:8px;border:1px solid var(--line);border-radius:9px;background:#18171b}
 .cfm .sw button{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
 .cfm .sw button i{width:18px;height:18px;border-radius:50%}
 .cfm .sw button.on{border:2px solid var(--ink)}
 .cfm .sw button.on i{width:16px;height:16px}
 .cfm .mkmain button.dim{opacity:.4}
-.cfm .mkmain .mkt{display:block;margin:0}
-.cfm .mkmain .mkt b{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
-.cfm .mkmain .mkt b em{font-style:normal;color:var(--neon)}
-.cfm .mkmain .mkt input{width:100%;height:34px;border:1px solid var(--line);border-radius:9px;background:#18171b;color:var(--ink);padding:0 8px;font-size:16px}
-.cfm .mkmain .mkt input:focus{outline:none;border-color:var(--neon)}
-.cfm .mkmain .mkt b{white-space:nowrap}
 .cfm .mkmain .bt{display:flex;flex-wrap:wrap;gap:5px}
 .cfm .mkmain .bt .tbs{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:5px;max-height:98px;overflow-y:auto;overscroll-behavior:contain}
 .cfm .mkmain.wide .bt .tbs{max-height:114px}
 .cfm .mkmain .bt button{flex:1;color:var(--ink);border-radius:999px}
-.cfm .mkmain .bt .trb{flex-basis:100%;border-radius:9px}
 .cfm .mkmain .bt .tb,.cfm .mkmain .bt .add{flex:none;width:38px;height:38px;padding:0;border-radius:8px;position:relative;overflow:hidden}
 .cfm .mkmain .bt .add{font-size:20px;justify-content:center}
 .cfm .mkmain .bt .tb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -870,10 +870,10 @@ const mp4Name = t => t.title + (VIDEO_EXT.test(t.ext) ? ' (đen)' : '') + '.mp4'
 const mp4s = new Map();                 // key bài → {blob, out, info} (video chưa lưu)
 // ov: hình trên nền 0 = không · 1 Vạch mốc · 2 Cột sóng · 3 Vòng tròn · 4 Dây sóng
 // hiệu ứng: beat = Đập (nhún + lóe đỏ) · ripple = Sóng (vòng lan) · rgb = Màu (chữ tách lớp); pos: top/mid/bot
-const mkOpt = Object.assign({frame: 'story', ov: 1, beat: false, ripple: false, mo: false, col: '#30d158', pos: 'mid', tr: 'slide', len: 30, sec: 5}, (() => {
+const mkOpt = Object.assign({frame: 'story', ov: 1, beat: false, ripple: false, mo: false, col: '#30d158', pos: 'mid', tik: true, len: 30, sec: 5}, (() => {
   try { const o = JSON.parse(localStorage.getItem('rx_mk') || '{}'); if (o.ov === undefined && 'marks' in o) o.ov = o.marks ? 1 : 0; delete o.marks; return o; } catch (e) { return {}; }
 })());
-mkOpt.pos = 'mid'; delete mkOpt.rgb;                      // hiệu ứng luôn nằm giữa clip; bỏ hiệu ứng tách lớp cũ
+mkOpt.pos = 'mid'; delete mkOpt.rgb; delete mkOpt.tr; delete mkOpt.tr1;                      // hiệu ứng luôn nằm giữa clip; bỏ hiệu ứng tách lớp cũ
 const OV_NAME = ['', 'Clock', 'Beat1', 'Beat2', 'Line'];
 // Màu chữ giữa + hiệu ứng trong video (nút Màu); app luôn xanh lá
 const MK_COLS = [['Trắng', '#ffffff'], ['Đỏ', '#ff3b30'], ['Cam', '#ff9f0a'], ['Vàng', '#ffd60a'], ['Xanh lá', '#30d158'], ['Xanh ngọc', '#40c8e0'], ['Xanh dương', '#0a84ff'], ['Tím', '#bf5af2']];
@@ -928,13 +928,13 @@ function showStart(t) {
   const d = mkPop(`<h3 class="mkh">Chuyển sang MP4</h3>
     <div class="mks"><div class="mkc fr"><button data-f="story">▯ Dọc 9:16</button><button data-f="wide">▭ Ngang 16:9</button></div>
       <b>HIỆU ỨNG TRÊN CLIP</b><div class="mkc ov tight"><button data-v="1">Clock</button><button data-v="2">Beat1</button><button data-v="3">Beat2</button><button data-v="4">Line</button></div>
-      <div class="mkc ef tight"><button data-e="beat">Đập</button><button data-e="ripple">Sóng</button><button data-e="mo">Mơ</button><button class="mcol"><i></i>Màu</button></div>
+      <div class="mkc ef tight"><button data-e="beat">Đập</button><button data-e="ripple">Sóng</button><input type="text" class="txt" maxlength="200" value="${esc(notes[key(t)] || '')}" placeholder="Chữ dưới (theo màu)" aria-label="Chữ dưới"></div>
       <div class="sw">${MK_COLS.map(([n, c]) => `<button data-c="${c}" aria-label="${n}"><i style="background:${c}"></i></button>`).join('')}</div>
       <b class="nh">NHẠC: ${esc(t.name)}</b><div class="mkc ln"><button data-l="15">15s</button><button data-l="30">30s</button><button data-l="45">45s</button><button data-l="0">Cả bài</button></div>
       <div class="mkcut"><div class="ct"><b>Đoạn nhạc</b><span class="cr">đang đọc sóng nhạc…</span><button class="cp">▶</button></div><canvas class="wv"></canvas></div></div>
     <div class="mkmain"><div class="pvw"><canvas class="th"></canvas></div>
-      <div class="sd"><label class="mkt"><b>Chữ dưới <em>(theo màu)</em></b><input type="text" class="txt" maxlength="200" value="${esc(notes[key(t)] || '')}" placeholder="Nhập chữ…"></label>
-        <label class="mkt"><b>Giây mỗi ảnh <em class="sh"></em></b><input type="text" class="sec" inputmode="decimal" maxlength="5" value="${String(slideSec()).replace('.', ',')}"></label>
+      <div class="sd"><div class="hm"><div class="hu"><button class="tik">Vuốt ngang</button><input type="text" class="sec" inputmode="decimal" maxlength="5" value="${String(slideSec()).replace('.', ',')}" aria-label="Giây mỗi ảnh"></div><em class="sh"></em>
+          <button data-e="mo">Mơ</button></div>
         <div class="bt"></div></div></div>
     <input type="file" class="imgf" accept="image/*" multiple hidden>
     <div class="row"><button class="no">Huỷ</button><button class="ok">Chuyển</button></div>`);
@@ -946,7 +946,7 @@ function showStart(t) {
   const fitPv = () => {
     const [W, H] = frameWH(mkOpt.frame), box = d.querySelector('.box'), main = d.querySelector('.mkmain'), bw = box.clientWidth - 32;
     main.classList.toggle('wide', W > H);
-    let tw = Math.round(W > H ? bw : Math.min(180, bw * 0.54)), thh = Math.round(tw * H / W);
+    let tw = Math.round(W > H ? bw : Math.min(160, bw * 0.48)), thh = Math.round(tw * H / W);
     th.style.height = '1px';
     const vh = vhOpen;
     const other = box.scrollHeight - main.offsetHeight, side = W > H ? 0 : d.querySelector('.sd').scrollHeight;
@@ -965,23 +965,24 @@ function showStart(t) {
     // Ảnh nhỏ: chạm để chỉnh / xoá · [+] thêm (không giới hạn, quá 2 hàng thì cuộn) · nút Lật (từ 2 ảnh)
     const oldY = (d.querySelector('.tbs') || {}).scrollTop || 0;
     d.querySelector('.bt').innerHTML = !n ? '<button class="pk">Chọn ảnh…</button>'
-      : `<button class="trb">Chuyển: ${TR_NAME[trNow()]}</button>`
-      + '<div class="tbs"><button class="pk add">+</button>'
+      : '<div class="tbs"><button class="pk add">+</button>'
       + mkImgs.map((im, i) => `<button class="tb" data-i="${i}"><img src="${im.th}" alt=""><i>${i + 1}</i></button>`).join('') + '</div>';
     if (n) d.querySelector('.tbs').scrollTop = oldY;
-    fitPv();
+    paintChips(); fitPv();
   };
   let pvBg = null;
-  const ovB = d.querySelectorAll('.ov button'), efB = d.querySelectorAll('.ef button[data-e]'), swB = d.querySelectorAll('.sw button'), mcB = d.querySelector('.mcol');
+  const ovB = d.querySelectorAll('.ov button'), efB = d.querySelectorAll('button[data-e]'), swB = d.querySelectorAll('.sw button'), tikB = d.querySelector('.tik');
   const paintChips = () => {
     ovB.forEach(b => b.classList.toggle('on', +b.dataset.v === mkOpt.ov));
     efB.forEach(b => b.classList.toggle('on', !!mkOpt[b.dataset.e]));
     swB.forEach(b => b.classList.toggle('on', b.dataset.c === mkCol()));
-    mcB.querySelector('i').style.background = mkCol();
+    const nhieu = mkImgs.length >= 2, sc = d.querySelector('.sec');      // 1 ảnh: ảnh đứng yên, không bấm được
+    tikB.classList.toggle('on', nhieu && mkOpt.tik); tikB.disabled = sc.disabled = !nhieu;
+    d.querySelector('.txt').style.color = mkCol();
   };
-  // Màu: chạm ô màu để chọn; chạm nút Màu để sang màu kế tiếp
+  // Màu: chạm ô màu để chọn
   swB.forEach(b => b.onclick = () => { mkOpt.col = b.dataset.c; paintChips(); });
-  mcB.onclick = () => { const i = MK_COLS.findIndex(c => c[1] === mkCol()); mkOpt.col = MK_COLS[(i + 1) % MK_COLS.length][1]; paintChips(); };
+  tikB.onclick = () => { mkOpt.tik = !mkOpt.tik; paintChips(); };
   // Chạm = bật, chạm lại = tắt; 1–4 chỉ bật được 1; 3 hiệu ứng bật riêng, ghép chung được
   ovB.forEach(b => b.onclick = () => { const v = +b.dataset.v; mkOpt.ov = mkOpt.ov === v ? 0 : v; paintChips(); });
   efB.forEach(b => b.onclick = () => { const k = b.dataset.e; mkOpt[k] = !mkOpt[k]; paintChips(); });
@@ -1090,7 +1091,6 @@ function showStart(t) {
   d.querySelector('.bt').onclick = e => {
     if (e.target.closest('.pk')) inp.click();
     const tb = e.target.closest('.tb'); if (tb) editImg(mkImgs[+tb.dataset.i], false);
-    if (e.target.closest('.trb')) { const k = trNow(); if (mkImgs.length === 1) mkOpt.tr1 = k === 'zoom' ? 'none' : k === 'none' ? 'slide' : TR_NEXT[k]; else mkOpt.tr = TR_NEXT[k]; paintBg(); }
   };
   inp.onchange = async () => {
     const files = [...inp.files], added = [], okB = d.querySelector('.ok'), bt = d.querySelector('.bt'); inp.value = '';
@@ -1176,10 +1176,6 @@ let mkImg = null, mkImgs = [];
 const blurCache = {};
 const SLIDE_TR = 0.5, FADE_END = 2;
 const slideSec = () => { const v = +mkOpt.sec; return v > 0 ? Math.min(600, Math.max(0.5, v)) : 5; };   // giây giữ mỗi ảnh (0,5 → 600)
-const TR_NAME = {slide: 'Trượt', fade: 'Mờ dần', zoom: 'Phóng', none: 'Đứng yên'}, TR_NEXT = {slide: 'fade', fade: 'zoom', zoom: 'slide'};
-// kiểu chuyển đang dùng: từ 2 ảnh theo mkOpt.tr · 1 ảnh theo mkOpt.tr1 (có thêm Đứng yên), ảnh tự nối tiếp chính nó
-const trNow = () => { const k = mkImgs.length === 1 ? mkOpt.tr1 : mkOpt.tr; return k === 'none' && mkImgs.length !== 1 || !TR_NAME[k] ? 'slide' : k; };
-const trRun = n => n >= 2 || n === 1 && trNow() !== 'none';
 /* Cắt đoạn nhạc như Story: mkOpt.len = 15 · 30 · 45 giây, 0 = cả bài; mkClip = giây bắt đầu đoạn
    mkAB: tiếng đã giải mã sẵn khi mở popup */
 let mkClip = 0, mkAB = null;
@@ -1428,7 +1424,7 @@ function drawText(g, W, H, text) {
 /* ---- Cảnh mỗi khung: nền (+đập nhịp) · chữ đỏ · hình trên nền (1 Vạch mốc · 2 Cột sóng · 3 Vòng tròn · 4 Dây sóng) ----
    fx = {bands: 32 dải 0..1 (trầm → bổng), pulse: 0..1 nhịp bass, t: giây} — null khi không cần chuyển động */
 const NB = 32;
-const mkAnim = () => mkOpt.ov >= 2 || mkOpt.beat || mkOpt.ripple || mkOpt.mo || trRun(mkImgs.length);              // cần vẽ nhiều khung/giây
+const mkAnim = () => mkOpt.ov >= 2 || mkOpt.beat || mkOpt.ripple || mkOpt.mo || mkImgs.length >= 2;              // cần vẽ nhiều khung/giây
 const MK_FPS = 25;
 // Mép dưới của vùng dành cho hình: ngay trên chữ (không có chữ: sát đáy khung)
 const ovLim = (g, W, H) => { if (!mkText) return H * 0.96; const L = layoutText(g, mkText, W, H); return textBot(W, H) - L.lines.length * L.size * 1.18 - H * 0.02; };
@@ -1523,19 +1519,14 @@ function ringTracker() {
     return born.map(b => t - b);
   };
 }
-// Nhiều ảnh: mỗi ảnh giữ slideSec() giây, lặp vòng; nửa giây đầu mỗi lượt là lúc lật (Trượt / Mờ dần / Phóng)
+// Nhiều ảnh: mỗi ảnh giữ slideSec() giây, lặp vòng; Vuốt ngang: nửa giây đầu mỗi lượt ảnh mới từ phải đẩy ảnh cũ sang trái; tắt thì đổi thẳng
 function drawSlides(g, W, H, bgs, t, k) {
   const sec = slideSec(), tr = Math.min(SLIDE_TR, sec / 2), n = bgs.length, i = Math.max(0, Math.floor(t / sec)), cur = bgs.lay(i % n), loc = t - i * sec;
   const put = (c, x, s, a) => { g.save(); g.globalAlpha = a; g.translate(W / 2 + x, H / 2); g.scale(s * k, s * k); g.drawImage(c, -W / 2, -H / 2, W, H); g.restore(); };
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  if (i === 0 || loc >= tr) { put(cur, 0, 1, 1); return; }
+  if (i === 0 || loc >= tr || !mkOpt.tik) { put(cur, 0, 1, 1); return; }
   const prev = bgs.lay((i - 1) % n), q = loc / tr, e = q * q * (3 - 2 * q);
-  const kt = trNow();
-  if (kt === 'fade' && n === 1) put(cur, 0, 1, Math.abs(2 * e - 1));   // 1 ảnh: tối dần rồi sáng lại
-  else if (kt === 'zoom' && n === 1) put(cur, 0, 1 + 0.2 * Math.sin(Math.PI * q), 1);   // 1 ảnh: phóng lên rồi thu về
-  else if (kt === 'fade') { put(prev, 0, 1, 1); put(cur, 0, 1, e); }
-  else if (kt === 'zoom') { put(prev, 0, 1, 1); put(cur, 0, 0.6 + 0.4 * e, e); }
-  else { put(prev, -W * e, 1, 1); put(cur, W * (1 - e), 1, 1); }       // Trượt: ảnh mới đẩy ảnh cũ sang trái
+  put(prev, -W * e, 1, 1); put(cur, W * (1 - e), 1, 1);              // ảnh mới đẩy ảnh cũ sang trái
 }
 /* Mơ (theo video Boss gửi 02/01): 1,8 giây đầu ảnh nghiêng, gợn như mặt nước, viền tách màu rồi đứng thẳng, nét lại
    · khói sáng bay từ góc dưới trái lên · bụi sáng trôi · góc tối nhẹ, sáng tối như thở · chỉ phụ thuộc giây t nên xem trước và video ra giống nhau */
@@ -1600,12 +1591,12 @@ function drawScene(g, W, H, sec, total, bg, fx) {
   const p = mkOpt.beat && fx ? fx.pulse : 0, k = 1 + 0.05 * p, u = Math.min(W, H);
   const bgs = bg || {length: 0}, tt = fx ? fx.t : sec;
   bg = bgs.length === 1 ? bgs.lay(0) : bgs.length ? true : null;                                // các phần sau chỉ cần biết "có ảnh" để đổ bóng
-  if (trRun(bgs.length)) drawSlides(g, W, H, bgs, tt, k);
+  if (bgs.length >= 2) drawSlides(g, W, H, bgs, tt, k);
   else if (bg) { if (k > 1) g.drawImage(bg, W / 2 - W * k / 2, H / 2 - H * k / 2, W * k, H * k); else g.drawImage(bg, 0, 0, W, H); }
   else { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
   if (mkOpt.mo) {
     if (bgs.length && tt < MO_IN) moIntro(g, W, H, bgs.lay(0), tt);
-    const ss = slideSec(); moAir(g, W, H, tt, trRun(bgs.length) && ss >= 3 ? tt % ss : tt);
+    const ss = slideSec(); moAir(g, W, H, tt, bgs.length >= 2 && ss >= 3 ? tt % ss : tt);
   }
   if (p > 0.04) {                                                 // Đập nhịp sáng: lóe sáng đỏ theo bass
     const gr = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7);
