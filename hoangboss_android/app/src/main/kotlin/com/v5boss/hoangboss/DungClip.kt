@@ -21,11 +21,13 @@ import kotlin.math.*
 
 /* toMp4 của remiX: dựng video từ bài nhạc (vạch giờ, sóng, ảnh, chữ), y như bản web nhưng dùng bộ mã hoá của Android */
 
-data class CaiClip(val doc: Boolean = true, val ov: Int = 1, val dap: Boolean = false, val song: Boolean = false, val mau: String = "#30d158", val lat: String = "slide", val dai: Int = 30, val giay: Float = 5f) {
+data class CaiClip(val doc: Boolean = true, val ov: Int = 1, val dap: Boolean = false, val song: Boolean = false, val mau: String = "#30d158", val lat: String = "slide", val dai: Int = 30, val giay: Float = 5f, val mo: Boolean = false) {
+    /** cần vẽ nhiều khung mỗi giây */
+    fun dong(soAnh: Int) = ov >= 2 || dap || song || mo || soAnh >= 2
     val khung get() = if (doc) 1080 to 1920 else 1920 to 1080
     val moiAnh get() = if (giay > 0) giay.coerceIn(.5f, 600f) else 5f
-    fun ghi() = JSONObject().put("doc", doc).put("ov", ov).put("dap", dap).put("song", song).put("mau", mau).put("lat", lat).put("dai", dai).put("giay", giay.toDouble()).toString()
-    companion object { fun doc(s: String?): CaiClip = runCatching { val j = JSONObject(s!!); CaiClip(j.optBoolean("doc", true), j.optInt("ov", 1), j.optBoolean("dap"), j.optBoolean("song"), j.optString("mau", "#30d158"), j.optString("lat", "slide"), j.optInt("dai", 30), j.optDouble("giay", 5.0).toFloat()) }.getOrDefault(CaiClip()) }
+    fun ghi() = JSONObject().put("doc", doc).put("ov", ov).put("dap", dap).put("song", song).put("mo", mo).put("mau", mau).put("lat", lat).put("dai", dai).put("giay", giay.toDouble()).toString()
+    companion object { fun doc(s: String?): CaiClip = runCatching { val j = JSONObject(s!!); CaiClip(j.optBoolean("doc", true), j.optInt("ov", 1), j.optBoolean("dap"), j.optBoolean("song"), j.optString("mau", "#30d158"), j.optString("lat", "slide"), j.optInt("dai", 30), j.optDouble("giay", 5.0).toFloat(), j.optBoolean("mo")) }.getOrDefault(CaiClip()) }
 }
 val MAU_CLIP = listOf("Trắng" to "#ffffff", "Đỏ" to "#ff3b30", "Cam" to "#ff9f0a", "Vàng" to "#ffd60a", "Xanh lá" to "#30d158", "Xanh ngọc" to "#40c8e0", "Xanh dương" to "#0a84ff", "Tím" to "#bf5af2")
 val TEN_OV = listOf("", "Clock", "Beat1", "Beat2", "Line")
@@ -43,7 +45,7 @@ class NenClip(val anh: List<AnhNen>, val cai: CaiClip, val w: Int, val h: Int) {
     val n get() = anh.size; private val giu = LinkedHashMap<Int, Bitmap>(8, .75f, true); private val max = max(3, (30_000_000f / (w * h * 4)).toInt())
     fun lay(i: Int): Bitmap = giu.getOrPut(i) { if (giu.size >= max) giu.remove(giu.keys.first())
         Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { r -> val c = Canvas(r); c.drawColor(Color.BLACK); val a = anh[i]; val d = a.datCho(cai); val k = w.toFloat() / cai.khung.first; val dw = a.b.width * d.s * k; val dh = a.b.height * d.s * k
-            c.drawBitmap(a.b, null, RectF(d.cx * k - dw / 2, d.cy * k - dh / 2, d.cx * k + dw / 2, d.cy * k + dh / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) } }
+            c.drawBitmap(a.b, null, RectF(d.cx * k - dw / 2, d.cy * k - dh / 2, d.cx * k + dw / 2, d.cy * k + dh / 2), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)); if (cai.mo) Mo.mem(r) } }
 }
 
 const val NB = 32; private const val VONG_SONG = 1.4f; const val FPS_CLIP = 25
@@ -100,6 +102,7 @@ class VeClip(val cai: CaiClip, val chu: String) {
                 day(2.1f, 0x8cffffff.toInt(), max(2f, u * .006f)); day(0f, mau, max(2f, u * .008f)) }
         }; p.style = Paint.Style.FILL; bong(0f, 0)
     }
+    private val lopMo = if (cai.mo) Mo() else null
     private fun dat(c: Canvas, b: Bitmap, x: Float, s: Float, a: Float) { p.alpha = 255; val q = Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = (a * 255).roundToInt() }; c.drawBitmap(b, null, RectF(W / 2 + x - W * s / 2, H / 2 - H * s / 2, W / 2 + x + W * s / 2, H / 2 + H * s / 2), q) }
     /** Vẽ một khung hình vào vùng rộng 1080 × 1920 (hoặc ngang) */
     fun ve(c: Canvas, sec: Int, tong: Double, nen: NenClip?, f: Nhip?) {
@@ -107,6 +110,7 @@ class VeClip(val cai: CaiClip, val chu: String) {
         if (n == 1) dat(c, nen!!.lay(0), 0f, k, 1f) else if (n > 1) { val g = cai.moiAnh; val tr = min(.5f, g / 2); val i = max(0, (t / g).toInt()); val moi = nen!!.lay(i % n); val lo = t - i * g
             if (i == 0 || lo >= tr) dat(c, moi, 0f, k, 1f) else { val cu = nen.lay((i - 1) % n); val q = lo / tr; val e = q * q * (3 - 2 * q)
                 when (cai.lat) { "fade" -> { dat(c, cu, 0f, k, 1f); dat(c, moi, 0f, k, e) }; "zoom" -> { dat(c, cu, 0f, k, 1f); dat(c, moi, 0f, (.6f + .4f * e) * k, e) }; else -> { dat(c, cu, -W * e, k, 1f); dat(c, moi, W * (1 - e), k, 1f) } } } }
+        if (lopMo != null) { if (n > 0 && t < Mo.VAO) lopMo.mo(c, W, H, nen!!.lay(0), t); lopMo.khong(c, W, H, t, if (n > 1 && cai.moiAnh >= 3) t % cai.moiAnh else t) }
         p.style = Paint.Style.FILL
         if (d > .04f) { p.color = -1; p.shader = RadialGradient(W / 2, H / 2, max(W, H) * .7f, a(mau, .28f * d), a(mau, .1f * d), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, W, H, p); p.shader = null }
         if (cai.song && f != null) { p.style = Paint.Style.STROKE; p.strokeWidth = max(2f, u * .005f); for (x in f.vong) { val q = x / VONG_SONG; p.color = a(mau, .6f * (1 - q) * (1 - q)); c.drawCircle(W / 2, H / 2, u * .1f + q * hypot(W, H) * .5f, p) }; p.style = Paint.Style.FILL }
@@ -172,7 +176,7 @@ object DungClip {
         val pcm = sanCo ?: giaiMa(c, u, dung) { prog(.02f * it, "đọc tệp") }; val tam = File.createTempFile("tieng", ".m4a", c.cacheDir); val ra = File.createTempFile("clip", ".mp4", c.cacheDir); var ok = false
         try {
             val cat = doan(cai, pcm.giay, batDau); val dau = if (cat != null) (cat.first * pcm.hz).toLong() else 0L; val so = if (cat != null) min(pcm.khung - dau, (cat.second * pcm.hz).roundToLong()) else pcm.khung; val giay = so.toDouble() / pcm.hz
-            val dong = cai.ov >= 2 || cai.dap || cai.song || anh.size >= 2; val fps = if (dong) FPS_CLIP else 1; val a1 = if (dong) .15f else .65f; val v0 = if (dong) .3f else .65f
+            val dong = cai.dong(anh.size); val fps = if (dong) FPS_CLIP else 1; val a1 = if (dong) .15f else .65f; val v0 = if (dong) .3f else .65f
             tieng(pcm, dau, so, cat != null, tam) { qua(); prog(.02f + (a1 - .02f) * it, "tiếng") }
             val pt = if (dong) ngheNhip(pcm, dau, so, fps, dung) { prog(a1 + (v0 - a1) * it, "nghe nhịp") } else null
             val (W, H) = cai.khung
