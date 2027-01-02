@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mẫu bảng toMp4 mới</title><style>
+:root{color-scheme:dark;--bg:#111013;--panel:#1b1a1f;--line:#2a2830;--ink:#f3ede4;--mute:#9a948c;--red:#178038;--neon:#30d158;--top:150px;--bot:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+.cfm{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px}
+.cfm[hidden]{display:none}
+.cfm .box{width:min(300px,100%);background:#211f25;border:1px solid var(--neon);box-shadow:0 0 12px #30d15866,0 12px 32px #000c;border-radius:16px;overflow:hidden;text-align:center}
+.cfm h3{margin:16px 16px 4px;font-size:17px;font-weight:800;color:var(--ink)}
+.cfm p{margin:0 16px 4px;font-size:14px;color:var(--ink)}
+.cfm .fp{margin:0 16px 16px;font-size:12px;color:var(--mute);word-break:break-all}
+.cfm .row{display:flex;border-top:1px solid var(--line)}
+.cfm .row button{flex:1;height:48px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700}
+.cfm .row button+button{border-left:1px solid var(--line)}
+.cfm .row .ok{color:var(--neon)}
+.cfm .row button:active{background:#17803833}
+.toast a{color:var(--red);font-weight:900;padding:4px;white-space:nowrap;text-decoration:none}
+.toast button{border:0;background:none;color:var(--red);font-weight:900;padding:4px;white-space:nowrap}
+/* Nút 🎬 chuyển MP4 + thanh tiến độ trong khung chữ chạy */
+.mq{position:relative}
+.mq #mqf{position:absolute;left:0;top:0;bottom:0;width:0;background:#17803840;pointer-events:none;transition:width .25s}
+.mq #mqt{position:relative}
+.mq.conv #mqt{color:var(--ink)}
+#mk{width:auto;padding:0 12px;font-size:14px;font-weight:800}
+#mk:disabled{opacity:.35}
+#mk.save{background:var(--ink);color:var(--bg)}
+#mk.busy{position:relative;overflow:hidden;width:92px;background:#0f2a17;border:1px solid var(--neon);padding:0}
+#mk .pf{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);transition:width .3s}
+#mk .pt{position:relative;width:100%;text-align:center;font-variant-numeric:tabular-nums}
+.cfm .box:has(.mks){width:min(340px,100%);max-height:calc(100dvh - 32px);overflow-y:auto}
+.cfm .mks{margin:2px 16px 0;text-align:left}
+.cfm .mks b{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:0 0 4px}
+.cfm .mkc{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:7px}
+.cfm .mkc.fr{grid-template-columns:1fr 1fr}
+.cfm .mkc.ov,.cfm .mkc.ef,.cfm .mkc.ln{grid-template-columns:repeat(4,1fr)}
+.cfm .mkc button.dim{opacity:.35}
+.cfm .mkcut{margin:-1px 0 8px}
+.cfm .mkcut[hidden]{display:none}
+.cfm .mkcut .ct{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.cfm .mkcut .ct b{margin:0}
+.cfm .mkcut .cr{flex:1;text-align:right;font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.cfm .mkcut .cp{width:40px;height:26px;border-radius:999px;border:1px solid var(--line);background:#18171b;color:var(--ink);font-size:12px;padding:0}
+.cfm .mkcut .wv{display:block;width:100%;height:34px;touch-action:none;border-radius:8px;background:#121115}
+.cfm .box:has(.mks) .row{position:sticky;bottom:0;background:var(--card,#211f25);z-index:2}
+.cfm .mkc button,.cfm .mkmain button{height:30px;padding:0 4px;border-radius:9px;border:1px solid var(--line);background:#18171b;color:var(--mute);font-weight:700;font-size:13px}
+.cfm .mkc button.on,.cfm .mkmain button.on{border-color:var(--neon);color:var(--ink);box-shadow:0 0 8px #30d15855}
+.cfm .mkmain{display:flex;gap:10px;margin:0 16px 10px;text-align:left}
+.cfm .mkmain.wide{flex-direction:column}
+.cfm .mkmain .pvw{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cfm .mkmain canvas{display:block;border-radius:8px;border:1px solid var(--line);background:#000}
+.cfm .mkmain .sd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.cfm h3.mkh{text-align:left;margin:12px 16px 6px}
+.cfm .box:has(.mks) .row button{height:44px}
+.cfm .mkc.tight{margin-bottom:4px}
+.cfm .mkc .mcol{display:flex;align-items:center;justify-content:center;gap:6px}
+.cfm .mkc .mcol i{width:12px;height:12px;border-radius:50%;flex:none}
+.cfm .sw{display:flex;justify-content:space-between;padding:3px 4px;margin-bottom:8px;border:1px solid var(--line);border-radius:9px;background:#18171b}
+.cfm .sw button{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
+.cfm .sw button i{width:18px;height:18px;border-radius:50%}
+.cfm .sw button.on{border:2px solid var(--ink)}
+.cfm .sw button.on i{width:16px;height:16px}
+.cfm .mkmain button.dim{opacity:.4}
+.cfm .mkmain .mkt{display:block;margin:0}
+.cfm .mkmain .mkt b{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
+.cfm .mkmain .mkt b em{font-style:normal;color:var(--neon)}
+.cfm .mkmain .mkt input{width:100%;height:34px;border:1px solid var(--line);border-radius:9px;background:#18171b;color:var(--ink);padding:0 8px;font-size:16px}
+.cfm .mkmain .mkt input:focus{outline:none;border-color:var(--neon)}
+.cfm .mkmain .mkt b{white-space:nowrap}
+.cfm .mkmain .bt{display:flex;flex-wrap:wrap;gap:5px}
+.cfm .mkmain .bt .tbs{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:5px;max-height:98px;overflow-y:auto;overscroll-behavior:contain}
+.cfm .mkmain.wide .bt .tbs{max-height:114px}
+.cfm .mkmain .bt button{flex:1;color:var(--ink);border-radius:999px}
+.cfm .mkmain .bt .trb{flex-basis:100%;border-radius:9px}
+.cfm .mkmain .bt .tb,.cfm .mkmain .bt .add{flex:none;width:38px;height:38px;padding:0;border-radius:8px;position:relative;overflow:hidden}
+.cfm .mkmain .bt .add{font-size:20px;justify-content:center}
+.cfm .mkmain .bt .tb img{width:100%;height:100%;object-fit:cover;display:block}
+.cfm .mkmain .bt .tb i{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:10px;font-weight:800;color:#fff;text-shadow:0 0 3px #000}
+.cfm .mkmain.wide .bt .tb,.cfm .mkmain.wide .bt .add{width:46px;height:46px}
+button{font-family:inherit;cursor:pointer}
+/* phần mới */
+.cfm{padding:16px;min-height:100dvh;position:static}
+.cfm .mkc.ef{grid-template-columns:repeat(4,1fr)}
+.cfm .mkc.ef input{grid-column:span 2;width:100%;height:30px;border:1px solid var(--line);border-radius:9px;background:#18171b;color:var(--neon);padding:0 8px;font:700 13px/1 inherit;font-family:inherit;font-size:16px}
+.cfm .mkc.ef input::placeholder{color:var(--neon);opacity:.75;font-size:12px;font-weight:700}
+.cfm .mkc.ef input:focus{outline:none;border-color:var(--neon)}
+.cfm .sd{justify-content:flex-start!important}
+.cfm .hu{display:grid;grid-template-columns:1fr 46px;gap:5px}
+.cfm .hu input{height:30px;border:1px solid var(--line);border-radius:9px;background:#18171b;color:var(--ink);text-align:center;font:inherit;font-size:16px;padding:0}
+.cfm .hu input:focus{outline:none;border-color:var(--neon)}
+.cfm .tat{opacity:.35;pointer-events:none}
+.cfm .hm{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cfm .bt{margin-top:auto}
+</style></head><body><div class="cfm"><div class="box"><h3 class="mkh">Chuyển sang MP4</h3>
+<div class="mks"><div class="mkc fr"><button data-f="story" class="on">▯ Dọc 9:16</button><button data-f="wide">▭ Ngang 16:9</button></div>
+<b>HIỆU ỨNG TRÊN CLIP</b><div class="mkc ov tight"><button class="on">Clock</button><button>Beat1</button><button>Beat2</button><button>Line</button></div>
+<div class="mkc ef tight"><button>Đập</button><button>Sóng</button><input class="txt" placeholder="Chữ dưới (theo màu)" maxlength="200"></div>
+<div class="sw"></div>
+<b>NHẠC: Bài nhạc 5.wav · 0:40</b><div class="mkc ln"><button>15s</button><button class="on">30s</button><button>45s</button><button>Cả bài</button></div>
+<div class="mkcut"><div class="ct"><b>Đoạn nhạc</b><span class="cr">0:03 – 0:33</span><button class="cp">▶</button></div><canvas class="wv"></canvas></div></div>
+<div class="mkmain"><div class="pvw"><canvas class="th"></canvas></div><div class="sd">
+<div class="hu"><button class="tik">Tik ngang</button><input class="sec" inputmode="decimal" maxlength="5" value="5" aria-label="Giây mỗi ảnh"></div>
+<div class="hm"><button class="mo">Mơ</button></div>
+<div class="bt"><div class="tbs"></div></div></div></div>
+<div class="row"><button>Huỷ</button><button class="ok">Chuyển</button></div></div></div>
+<script>
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],freeCv=()=>{};
+const MAU=['#ffffff','#ff3b30','#ff9f0a','#ffd60a','#30d158','#40c8e0','#0a84ff','#bf5af2'];
+const S={doc:true,mau:'#30d158',clock:true,tik:true,mo:false,n:+(new URLSearchParams(location.search).get('anh')||1)};
+if(new URLSearchParams(location.search).has('mo'))S.mo=true;
+const MO_IN = 1.8;
+const moCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+// cộng ba kênh đỏ, lục, lam của src lên g, đỏ lệch trái, lam lệch phải d điểm
+function moSplit(g, src, tmp, w, h, d, W, H) {
+  const q = tmp.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  [['#f00', -d], ['#0f0', 0], ['#00f', d]].forEach(([c, x]) => {
+    q.globalCompositeOperation = 'source-over'; q.drawImage(src, 0, 0); q.drawImage(src, x, 0);
+    q.globalCompositeOperation = 'multiply'; q.fillStyle = c; q.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter'; g.drawImage(tmp, 0, 0, W, H);
+  });
+  g.globalCompositeOperation = q.globalCompositeOperation = 'source-over';
+}
+// ảnh mềm: viền tách màu rất nhẹ + quầng sáng mờ
+function moSoft(c) {
+  const w = c.width, h = c.height, a = moCv(w, h), b = moCv(w, h), s = moCv(Math.max(8, w >> 4), Math.max(8, h >> 4)), g = c.getContext('2d');
+  a.getContext('2d').drawImage(c, 0, 0); const sg = s.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(c, 0, 0, s.width, s.height);
+  g.save(); moSplit(g, a, b, w, h, Math.max(1, Math.round(w / 500)), w, h);
+  g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.16; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, w, h); g.restore();
+  [a, b, s].forEach(freeCv);
+}
+let moTmp = null;
+function moIntro(g, W, H, src, t) {
+  const w = src.width, h = src.height, e = Math.pow(1 - t / MO_IN, 3), u = w / 1080 * (W > H ? 0.5625 : 1);
+  if (!moTmp || moTmp[0].width !== w || moTmp[0].height !== h) { if (moTmp) moTmp.forEach(freeCv); moTmp = [moCv(w, h), moCv(w, h)]; }
+  const [A, B] = moTmp, a = A.getContext('2d'), b = B.getContext('2d');
+  a.save(); a.translate(w / 2, h / 2); a.rotate(-0.42 * e); a.scale(1 - 0.16 * e, 1 - 0.16 * e); a.translate(-w / 2 - w * 0.06 * e, -h / 2);
+  for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {     // lật gương ra quanh ảnh nên nghiêng vẫn kín khung
+    a.save(); a.translate(x ? (x > 0 ? 2 * w : 0) : 0, y ? (y > 0 ? 2 * h : 0) : 0); a.scale(x ? -1 : 1, y ? -1 : 1); a.drawImage(src, 0, 0); a.restore();
+  }
+  a.restore();
+  const wave = (p, ph) => (Math.sin(p * 0.011 + ph + t * 2.2) + 0.7 * Math.sin(p * 0.027 - ph * 1.7 - t * 3) + 0.2 * Math.sin(p * 0.061 + ph * 2.3 + t * 4)) * 28 * e * u;
+  const st = Math.max(1, Math.round(3 * u));
+  b.drawImage(A, 0, 0); for (let y = 0; y < h; y += st) b.drawImage(A, 0, y, w, st, wave(y / u, 0.6), y, w, st);
+  a.drawImage(B, 0, 0); for (let x = 0; x < w; x += st) a.drawImage(B, x, 0, st, h, x, wave(x / u, 2.1), st, h);
+  g.save(); moSplit(g, A, B, w, h, 16 * e * u, W, H); g.restore();
+}
+function moAir(g, W, H, t, loc) {
+  const u = Math.min(W, H), R = Math.hypot(W, H) / 2, th = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 / 10);
+  g.save();
+  let gr = g.createRadialGradient(W / 2, H / 2, R * 0.5, W / 2, H / 2, R);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${(0.42 + 0.14 * th).toFixed(3)})`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'screen';
+  const q = (loc - 0.8) / 2.1;                                      // khói sáng
+  if (q > 0 && q < 1) for (let i = 0; i < 6; i++) {
+    const a = Math.sin(Math.PI * q) * (0.2 - i * 0.015), x = W * (0.12 + 0.13 * i + 0.16 * q + 0.05 * Math.sin(i * 2.4 + t * 1.3)), y = H * (0.9 - 0.75 * q - 0.05 * i + 0.06 * Math.sin(i * 1.9 + t)), r = u * (0.34 + 0.1 * Math.sin(i * 3.1) + 0.22 * q);
+    gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(226,222,232,${a.toFixed(3)})`); gr.addColorStop(0.5, `rgba(226,222,232,${(a * 0.45).toFixed(3)})`); gr.addColorStop(1, 'rgba(226,222,232,0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const fr = x => x - Math.floor(x);                                // bụi sáng
+  for (let i = 0; i < 34; i++) {
+    const a = fr(i * 0.618), b = fr(i * 0.377 + 0.2), c = fr(i * 0.829 + 0.5), x = fr(a + t * (0.008 + 0.014 * b) * (i % 3 ? 1 : -1) + 0.012 * Math.sin(t * 0.8 + i)) * W, y = fr(b - t * (0.012 + 0.022 * c)) * H;
+    g.fillStyle = `rgba(255,250,240,${(0.12 + 0.5 * Math.pow(0.5 + 0.5 * Math.sin(t * (0.9 + c) + i * 2.1), 2)).toFixed(3)})`;
+    g.beginPath(); g.arc(x, y, u * (0.0011 + 0.0024 * c * c), 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+
+const CANH=[['#1d3b6b','#e0a060','#ffd9a0'],['#0f5a4c','#d8d494','#fff3c4'],['#4a1f5c','#e07a6a','#ffc9b0'],['#12405e','#7fc8c0','#e8fff8']];
+function veAnh(i,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),m=CANH[i%CANH.length],q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,m[0]);q.addColorStop(1,m[1]);g.fillStyle=q;g.fillRect(0,0,w,h);
+g.fillStyle=m[2];g.beginPath();g.arc(w*(.3+.15*(i%3)),h*.24,Math.min(w,h)*.13,0,7);g.fill();
+for(let k=0;k<3;k++){g.fillStyle=m[0];g.globalAlpha=.35+.25*k;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=w/40)g.lineTo(x,h*(.66+.1*k)+Math.sin(x/w*(5+k*2)+i*2+k)*h*.05);g.lineTo(w,h);g.fill()}g.globalAlpha=1;return c}
+let L=[],ng=[];const th=$('.th'),g=th.getContext('2d');
+function dung(){$('.mkmain').classList.toggle('wide',!S.doc);th.style.height='1px';const bw=$('.box').clientWidth-32,conLai=innerHeight-34-($('.box').scrollHeight-$('.mkmain').offsetHeight);let w=S.doc?Math.min(150,Math.round(bw*.46)):bw,h=Math.round(S.doc?w*16/9:w*9/16);const cho=S.doc?conLai:conLai-170;if(h>cho){h=Math.max(S.doc?180:110,cho);w=Math.round(S.doc?h*9/16:h*16/9)}const d=Math.min(3,devicePixelRatio||2);
+$('.mkmain').classList.toggle('wide',!S.doc);th.style.width=w+'px';th.style.height=h+'px';th.width=w*d;th.height=h*d;
+ng=[...Array(S.n)].map((_,i)=>veAnh(i,th.width,th.height));L=ng.map(c=>{if(!S.mo)return c;const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);moSoft(k);return k});
+$('.tbs').innerHTML='<button class="add">+</button>'+ng.map((c,i)=>{const t=veAnh(i,76,76);return `<button class="tb" data-i="${i}"><img src="${t.toDataURL()}"><i>${i+1}</i></button>`}).join('');
+$('.hu').classList.toggle('tat',S.n<2);$('.tik').classList.toggle('on',S.n>1&&S.tik);$('.mo').classList.toggle('on',S.mo);$('.txt').style.color=S.mau;t0=performance.now()}
+let t0=0;const giay=()=>{const v=parseFloat($('.sec').value.replace(',','.'));return v>0?Math.max(.5,v):5};
+function khung(){const W=th.width,H=th.height,t=(performance.now()-t0)/1000%30,u=Math.min(W,H),n=L.length,s=giay();g.fillStyle='#000';g.fillRect(0,0,W,H);
+if(n){let i=Math.floor(t/s),lo=t-i*s;if(n<2){i=0;lo=9}const c=L[i%n];if(i&&lo<.5&&S.tik){const q=lo/.5,e=1-Math.pow(1-q,3);g.drawImage(L[(i-1)%n],-W*e,0);g.drawImage(c,W*(1-e),0)}else g.drawImage(c,0,0)}
+if(S.mo){if(n&&t<MO_IN)moIntro(g,W,H,L[0],t);moAir(g,W,H,t,t)}
+if(S.clock){g.save();g.shadowColor='#000c';g.shadowBlur=u*.02;g.fillStyle=S.mau;g.textAlign='center';g.textBaseline='middle';g.font=`800 ${u*.24}px system-ui`;g.fillText('0:'+String(Math.floor(t)).padStart(2,'0'),W/2,H*.46);const p=W*.05,y=H*.46+u*.2,b=u*.045;g.fillStyle='#2c2c2e';g.fillRect(p,y,W-2*p,b);g.fillStyle=S.mau;g.fillRect(p,y,(W-2*p)*Math.floor(t)/30,b);g.restore()}
+const c=$('.txt').value.trim();if(c){let z=u*.12;g.save();g.textAlign='center';g.textBaseline='bottom';do{g.font=`900 ${z}px system-ui`;z*=.93}while(g.measureText(c).width>W*.88&&z>6);g.lineWidth=z*.14;g.lineJoin='round';g.strokeStyle='#000d';g.strokeText(c,W/2,H*.93);g.fillStyle=S.mau;g.fillText(c,W/2,H*.93);g.restore()}
+requestAnimationFrame(khung)}
+$('.sw').innerHTML=MAU.map(c=>`<button data-c="${c}" class="${c===S.mau?'on':''}"><i style="background:${c}"></i></button>`).join('');
+$('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mau=b.dataset.c;$$('.sw button').forEach(x=>x.classList.toggle('on',x===b));$('.txt').style.color=S.mau};
+$('.fr').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.doc=b.dataset.f==='story';$$('.fr button').forEach(x=>x.classList.toggle('on',x===b));dung()};
+$('.ov').onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=!b.classList.contains('on');$$('.ov button').forEach(x=>x.classList.remove('on'));b.classList.toggle('on',on);S.clock=$('.ov button').classList.contains('on')};
+$$('.ef button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+$('.ln').onclick=e=>{const b=e.target.closest('button');if(b)$$('.ln button').forEach(x=>x.classList.toggle('on',x===b))};
+$('.tik').onclick=()=>{S.tik=!S.tik;dung()};$('.mo').onclick=()=>{S.mo=!S.mo;dung()};$('.sec').oninput=()=>t0=performance.now();
+$('.tbs').onclick=e=>{if(e.target.closest('.add')&&S.n<8)S.n++;else if(e.target.closest('.tb'))S.n--;else return;dung()};
+{const c=$('.wv'),w=c.clientWidth,k=2;c.width=w*k;c.height=68;const q=c.getContext('2d');for(let i=0;i<120;i++){const h=10+44*Math.abs(Math.sin(i*.7)*Math.cos(i*.23)),x=i*c.width/120;q.fillStyle=i>8&&i<99?'#fff':'#55535b';q.fillRect(x,34-h/2,c.width/120*.7,h)}q.strokeStyle='#30d158';q.lineWidth=4;q.beginPath();q.roundRect(c.width*.075,2,c.width*.75,64,12);q.stroke()}
+dung();khung();
+</script></body></html>
